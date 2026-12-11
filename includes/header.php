@@ -156,7 +156,7 @@ if ($jsonLdText === false) {
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="/index.php">
                 <span class="logo-circle"><img src="<?= e($logoUrl) ?>" alt="Faiq Imran logo" width="44" height="44"></span>
-                <span class="brand-text">Faiq Imran</span>
+                <span class="brand-stack"><span class="brand-text">Faiq Imran</span><span class="brand-sub">Full Stack Developer</span></span>
             </a>
             <button class="navbar-toggler" type="button" id="drawerOpenBtn" aria-controls="mobileDrawer" aria-expanded="false" aria-label="Open navigation menu">
                 <span class="navbar-toggler-icon"></span>
@@ -169,10 +169,10 @@ if ($jsonLdText === false) {
                     <li class="nav-item"><a class="nav-link<?= in_array($current, ['projects.php', 'project.php'], true) ? ' active' : '' ?>" href="/projects.php">Projects</a></li>
                     <li class="nav-item"><a class="nav-link" href="/index.php#services">Services</a></li>
                     <li class="nav-item"><a class="nav-link<?= in_array($current, ['tools.php', 'tool.php'], true) ? ' active' : '' ?>" href="/tools.php">Free Tools</a></li>
-                    <li class="nav-item"><a class="nav-link<?= $current === 'contact.php' ? ' active' : '' ?>" href="/contact.php">Contact</a></li>
                     <li class="nav-item"><a class="nav-link<?= $current === 'faq.php' ? ' active' : '' ?>" href="/faq.php">FAQs</a></li>
+                    <li class="nav-item"><a class="nav-link<?= $current === 'contact.php' ? ' active' : '' ?>" href="/contact.php">Contact</a></li>
                 </ul>
-                <a href="/contact.php" class="btn btn-emerald ms-lg-3">Hire Me</a>
+                <a href="/index.php#contact" class="btn btn-emerald ms-lg-3">Hire Me</a>
             </div>
         </div>
     </nav>
@@ -192,9 +192,15 @@ if ($jsonLdText === false) {
         <a href="/projects.php"<?= in_array($current, ['projects.php', 'project.php'], true) ? ' class="active"' : '' ?>>Projects</a>
         <a href="/index.php#services">Services</a>
         <a href="/tools.php"<?= in_array($current, ['tools.php', 'tool.php'], true) ? ' class="active"' : '' ?>>Free Tools</a>
-        <a href="/contact.php"<?= $current === 'contact.php' ? ' class="active"' : '' ?>>Contact</a>
         <a href="/faq.php"<?= $current === 'faq.php' ? ' class="active"' : '' ?>>FAQs</a>
-        <a href="/contact.php" class="btn btn-emerald mt-3">Hire Me</a>
+        <a href="/contact.php"<?= $current === 'contact.php' ? ' class="active"' : '' ?>>Contact</a>
+        <?php
+        $drawerCv = (string) settings_get('cv_path', 'assets/cv/Faiq_Imran_CV_Enhanced.pdf');
+        if ($drawerCv !== '' && is_file(__DIR__ . '/../' . $drawerCv)):
+        ?>
+            <a href="/<?= e(ltrim($drawerCv, '/')) ?>" download>Download CV</a>
+        <?php endif; ?>
+        <a href="/index.php#contact" class="btn btn-emerald mt-3">Hire Me</a>
     </nav>
 </aside>
 

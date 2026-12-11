@@ -4,12 +4,13 @@
  * - Welcome screen: shows on every visit for exactly 2 seconds,
  *   then fades away and the hero slider starts. A CSS animation
  *   is the safety net when JavaScript fails (see style.css).
- * - Hero slider: rotating banner backgrounds (logo slide first,
- *   then the CMS banners) behind one fixed overlay, crossfading
- *   smoothly. The logo slide shows 1.5 seconds, other banners
- *   2.5 seconds each. Emerald arrows and dots, pauses on hover
- *   or touch, timer resets on click and always follows the slide
- *   being shown.
+ * - Hero slider: a 3-slide track (banner-1, banner-2, HTML welcome
+ *   slide with gallery tree) that crossfades only, no overlay and
+ *   no scrim. Dwell times 4500 / 3500 / 6500 ms. Emerald arrows
+ *   and dots, swipe support, pauses on hover, touch, tree-picture
+ *   focus, open project popup and hidden tab, and never autoplays
+ *   with reduced motion. The timer resets on click and always
+ *   follows the slide being shown.
  * - Mobile drawer: right-side slide-in menu.
  * - Scroll reveal: sections fade in as they appear.
  * - Photo preview for file inputs with a data-preview attribute.
@@ -40,7 +41,12 @@
         startSlider();
     }
 
-    // ---- Hero slider: background layers, per-slide timing ----
+    // ---- Hero slider: 3-slide track, crossfade only ----
+    // Slides: banner-1 (4.5s), banner-2 (3.5s), HTML welcome slide
+    // (6.5s). Pauses on hover, touch, tree-picture focus, open
+    // project popup and hidden tab; reduced motion disables autoplay.
+    var sliderPause = null;
+    var sliderResume = null;
     var slider = document.querySelector('.hero-slider');
     if (slider) {
         var slides = slider.querySelectorAll('.hero-slide');
@@ -50,12 +56,15 @@
         var current = 0;
         var timer = null;
         var paused = false;
+        var pauseReasons = {};
+        var sliderReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         var dots = [];
         if (dotsWrap && slides.length > 1) {
             slides.forEach(function (_, i) {
                 var btn = document.createElement('button');
                 btn.type = 'button';
+                btn.className = 'hero-dot';
                 btn.setAttribute('aria-label', 'Go to banner ' + (i + 1));
                 if (i === 0) btn.classList.add('active');
                 btn.addEventListener('click', function () { showSlide(i); restartTimer(); });
@@ -66,24 +75,26 @@
 
         function showSlide(index) {
             slides[current].classList.remove('active');
+            slides[current].setAttribute('aria-hidden', 'true');
             if (dots[current]) dots[current].classList.remove('active');
             current = index;
             slides[current].classList.add('active');
+            slides[current].removeAttribute('aria-hidden');
             if (dots[current]) dots[current].classList.add('active');
         }
 
-        // Per-slide timing (Faiq's timings): the logo/welcome slide
-        // shows 1.5 seconds, every other banner 2.5 seconds. The
-        // timer always follows the slide being shown, including
-        // after an arrow or dot click.
+        // Per-slide dwell (preview timings): banner-1 4.5s, banner-2
+        // 3.5s, welcome slide 6.5s. The timer always follows the
+        // slide being shown, including after an arrow or dot click.
+        var DWELLS = [4500, 3500, 6500];
         function slideDelay(index) {
-            return index === 0 ? 1500 : 2500;
+            return DWELLS[index] || 4500;
         }
 
         function restartTimer() {
             if (timer) clearTimeout(timer);
             timer = null;
-            if (slides.length > 1 && !paused) {
+            if (slides.length > 1 && !paused && !sliderReduceMotion) {
                 timer = setTimeout(function () {
                     showSlide((current + 1) % slides.length);
                     restartTimer();
@@ -91,16 +102,29 @@
             }
         }
 
-        function pauseTimer() {
-            paused = true;
-            if (timer) clearTimeout(timer);
-            timer = null;
+        function applyPauseState() {
+            paused = Object.keys(pauseReasons).length > 0;
+            if (paused) {
+                if (timer) clearTimeout(timer);
+                timer = null;
+            } else {
+                restartTimer();
+            }
         }
 
-        function resumeTimer() {
-            paused = false;
-            restartTimer();
+        function pauseTimer(reason) {
+            pauseReasons[reason || 'manual'] = true;
+            applyPauseState();
         }
+
+        function resumeTimer(reason) {
+            delete pauseReasons[reason || 'manual'];
+            applyPauseState();
+        }
+
+        // The project popup pauses the slider while it is open.
+        sliderPause = function () { pauseTimer('modal'); };
+        sliderResume = function () { resumeTimer('modal'); };
 
         if (prevBtn) {
             prevBtn.addEventListener('click', function () {
@@ -115,12 +139,40 @@
             });
         }
 
-        slider.addEventListener('mouseenter', pauseTimer);
-        slider.addEventListener('mouseleave', resumeTimer);
-        slider.addEventListener('touchstart', pauseTimer, { passive: true });
-        slider.addEventListener('touchend', function () {
-            setTimeout(resumeTimer, 4000);
+        slider.addEventListener('mouseenter', function () { pauseTimer('hover'); });
+        slider.addEventListener('mouseleave', function () { resumeTimer('hover'); });
+
+        // Touch: swipe left/right (45px) changes the slide, any other
+        // touch pauses for 4 seconds.
+        var touchStartX = null;
+        slider.addEventListener('touchstart', function (e) {
+            touchStartX = e.touches[0].clientX;
+            pauseTimer('touch');
         }, { passive: true });
+        slider.addEventListener('touchend', function (e) {
+            if (touchStartX !== null) {
+                var dx = e.changedTouches[0].clientX - touchStartX;
+                touchStartX = null;
+                if (Math.abs(dx) > 45) {
+                    showSlide((current + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+                    restartTimer();
+                    return;
+                }
+            }
+            setTimeout(function () { resumeTimer('touch'); }, 4000);
+        }, { passive: true });
+
+        // Pause while a gallery-tree picture has keyboard focus.
+        slider.querySelectorAll('.hero-tree-frame').forEach(function (frame) {
+            frame.addEventListener('focus', function () { pauseTimer('tree-focus'); });
+            frame.addEventListener('blur', function () { resumeTimer('tree-focus'); });
+        });
+
+        // Pause when the tab is hidden.
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) pauseTimer('hidden');
+            else resumeTimer('hidden');
+        });
 
         // The slider starts only after the 2 second welcome screen.
         document.addEventListener('fp:start-slider', restartTimer);
@@ -192,7 +244,8 @@
     }
 
     // ---- Floating scroll button: down arrow at the top (scroll to
-    // content), up arrow once scrolled down (smooth back to top) ----
+    // the About section, or to the FAQ list on the FAQ page), up
+    // arrow once scrolled past 280px (smooth back to top) ----
     var scrollBtn = document.getElementById('scrollBtn');
     if (scrollBtn) {
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,15 +255,20 @@
         }
 
         function updateScrollBtn() {
-            var atTop = window.scrollY < 80;
+            var atTop = window.scrollY < 280;
             scrollBtn.classList.toggle('down', atTop);
             scrollBtn.setAttribute('aria-label', atTop ? 'Scroll down' : 'Back to top');
         }
 
         scrollBtn.addEventListener('click', function () {
-            if (window.scrollY < 80) {
-                // One viewport down, landing on the content below the hero.
-                window.scrollTo({ top: window.innerHeight, behavior: scrollBehaviour() });
+            if (window.scrollY < 280) {
+                // Down to the About section (offset for the fixed
+                // navbar), or to the FAQ list on the FAQ page.
+                var target = document.querySelector('.faq-list') || document.getElementById('about');
+                if (target) {
+                    var top = target.getBoundingClientRect().top + window.scrollY - 84;
+                    window.scrollTo({ top: top, behavior: scrollBehaviour() });
+                }
             } else {
                 window.scrollTo({ top: 0, behavior: scrollBehaviour() });
             }
@@ -218,6 +276,16 @@
 
         window.addEventListener('scroll', updateScrollBtn, { passive: true });
         updateScrollBtn();
+    }
+
+    // Footer "Back to Top" link: smooth-scroll to the top.
+    var footerBackToTop = document.getElementById('footerBackToTop');
+    if (footerBackToTop) {
+        footerBackToTop.addEventListener('click', function (e) {
+            e.preventDefault();
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
     }
 
     // ==================== AI ASSISTANT CHATBOT ====================
@@ -239,7 +307,7 @@
         var chatOpened = false;
         var chatReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        var CHAT_GREETING = "Hi! I am Faiq's Assistant. I can tell you about Faiq's services, projects, charges and free tools, or how to hire him. What would you like to know?";
+        var CHAT_GREETING = "Assalamualaikum! I am Faiq Imran's AI assistant. Ask me about his services, projects or charges. Tap a topic below, or type your question.";
         var CHAT_FALLBACK = "I am not sure about that. I can help with Faiq's services, projects, charges, free tools and contact details. For anything else, please email him at <a href=\"mailto:faiqimran437@gmail.com\">faiqimran437@gmail.com</a> or send a message through the <a href=\"/contact.php\">contact form</a>.";
         var CHAT_SCOPE_NOTE = " The exact price depends on your project scope, and Faiq takes 50% advance with milestone payments. For an exact quote, please use the <a href=\"/contact.php\">contact form</a>.";
 
@@ -306,7 +374,7 @@
             },
             {
                 keys: ["pdf"],
-                reply: "The PDF Maker converts files: Image to PDF, Word to PDF, PDF to Word, and Text to PDF, all free. Try it on the <a href=\"/tools.php\">Free Tools page</a>."
+                reply: "The PDF Converter converts files: Image to PDF, Word to PDF, PDF to Word, and Text to PDF, all free. Try it on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["password"],
@@ -322,7 +390,7 @@
             },
             {
                 keys: ["tool", "tools", "free tool", "free tools"],
-                reply: "Faiq offers 7 free tools on this website: YouTube downloader, Facebook downloader, Instagram downloader, QR generator, PDF maker, Password generator, and Word counter. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
+                reply: "Faiq offers 7 free tools on this website: YouTube downloader, Facebook downloader, Instagram downloader, QR generator, PDF Converter, Password generator, and Word counter. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["cv", "resume"],
@@ -385,7 +453,7 @@
             typing.innerHTML = '<span></span><span></span><span></span>';
             chatMessages.appendChild(typing);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-            var delay = chatReduceMotion ? 0 : 600;
+            var delay = chatReduceMotion ? 0 : 700;
             setTimeout(function () {
                 typing.remove();
                 chatAddMessage(chatReply(clean), 'bot');
@@ -636,6 +704,25 @@
             el.addEventListener('change', makePassword);
         });
         makePassword();
+
+        // Copy button (used by tool.php and the home toolbox).
+        var pwCopy = document.getElementById('pwCopy');
+        if (pwCopy) {
+            pwCopy.addEventListener('click', function () {
+                if (!pwOut.value) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(pwOut.value).then(function () {
+                        pwCopy.textContent = 'Copied!';
+                        setTimeout(function () { pwCopy.textContent = 'Copy'; }, 1500);
+                    });
+                } else {
+                    pwOut.select();
+                    document.execCommand('copy');
+                    pwCopy.textContent = 'Copied!';
+                    setTimeout(function () { pwCopy.textContent = 'Copy'; }, 1500);
+                }
+            });
+        }
     }
 
     // ---- Word Counter ----
@@ -643,22 +730,22 @@
     if (wcInput) {
         var wcWords = document.getElementById('wcWords');
         var wcChars = document.getElementById('wcChars');
+        var wcNoSpaces = document.getElementById('wcNoSpaces');
         var wcSentences = document.getElementById('wcSentences');
-        var wcParagraphs = document.getElementById('wcParagraphs');
         var wcReading = document.getElementById('wcReading');
 
         function countWords() {
             var text = wcInput.value;
             var words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
             var chars = text.length;
+            var noSpaces = text.replace(/\s/g, '').length;
             var sentences = text.trim() === '' ? 0 : (text.match(/[.!?]+/g) || []).length;
-            var paras = text.trim() === '' ? 0 : text.split(/\n\s*\n/).filter(function (p) { return p.trim() !== ''; }).length;
             var minutes = words / 200;
             var reading = minutes < 1 ? 'Less than 1 min' : Math.ceil(minutes) + ' min';
             wcWords.textContent = String(words);
             wcChars.textContent = String(chars);
+            if (wcNoSpaces) wcNoSpaces.textContent = String(noSpaces);
             wcSentences.textContent = String(sentences);
-            wcParagraphs.textContent = String(paras);
             wcReading.textContent = reading;
         }
 
@@ -666,7 +753,7 @@
         countWords();
     }
 
-    // ---- PDF Maker (jsPDF, mammoth.js, pdf.js and docx.js from CDN) ----
+    // ---- PDF Converter (jsPDF, mammoth.js, pdf.js and docx.js from CDN) ----
     // pdf.js needs its worker file; point it at the same CDN version.
     if (window.pdfjsLib) {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -984,6 +1071,232 @@
                     dlStatus.textContent = 'Something went wrong. Please check your connection and try again.';
                 });
         });
+    }
+
+    // ==================== HOME PAGE (preview parity) ====================
+
+    // ---- Skills filter ----
+    var skillFilters = document.querySelectorAll('.skill-filter');
+    if (skillFilters.length > 0) {
+        var skillCards = document.querySelectorAll('.skill-card[data-category]');
+        skillFilters.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var filter = btn.getAttribute('data-filter');
+                skillFilters.forEach(function (b) {
+                    var active = b === btn;
+                    b.classList.toggle('active', active);
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                });
+                skillCards.forEach(function (card) {
+                    var show = filter === 'all' || card.getAttribute('data-category') === filter;
+                    card.hidden = !show;
+                    // Cards filtered in after the reveal observer ran
+                    // would otherwise stay invisible.
+                    if (show) card.classList.add('visible');
+                });
+            });
+        });
+    }
+
+    // ---- Project detail popup ----
+    var projectModal = document.getElementById('projectModal');
+    if (projectModal && window.PROJECTS) {
+        var modalBanner = document.getElementById('projectModalBanner');
+        var modalTitle = document.getElementById('projectModalTitle');
+        var modalDesc = document.getElementById('projectModalDesc');
+        var modalFeatures = document.getElementById('projectModalFeatures');
+        var modalTags = document.getElementById('projectModalTags');
+        var modalLive = document.getElementById('projectModalLive');
+        var modalGithub = document.getElementById('projectModalGithub');
+        var lastOpener = null;
+
+        function openProjectModal(slug, opener) {
+            var p = window.PROJECTS[slug];
+            if (!p) return;
+            lastOpener = opener || null;
+            modalTitle.textContent = p.title;
+            modalDesc.textContent = p.description || '';
+            if (p.cover) {
+                modalBanner.src = p.cover;
+                modalBanner.alt = p.title;
+                modalBanner.style.display = '';
+            } else {
+                modalBanner.style.display = 'none';
+            }
+            modalFeatures.innerHTML = '';
+            (p.features || []).forEach(function (f) {
+                var li = document.createElement('li');
+                li.textContent = f;
+                modalFeatures.appendChild(li);
+            });
+            modalTags.innerHTML = '';
+            (p.tags || []).forEach(function (t) {
+                var span = document.createElement('span');
+                span.className = 'tag';
+                span.textContent = t;
+                modalTags.appendChild(span);
+            });
+            if (p.live) {
+                modalLive.href = p.live;
+                modalLive.style.display = '';
+            } else {
+                modalLive.style.display = 'none';
+            }
+            if (p.github) {
+                modalGithub.href = p.github;
+                modalGithub.style.display = '';
+            } else {
+                modalGithub.style.display = 'none';
+            }
+            projectModal.hidden = false;
+            projectModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            if (sliderPause) sliderPause();
+            var modalCloseBtn = projectModal.querySelector('.project-modal-close');
+            if (modalCloseBtn) modalCloseBtn.focus();
+        }
+
+        function closeProjectModal() {
+            projectModal.classList.remove('open');
+            projectModal.hidden = true;
+            document.body.style.overflow = '';
+            if (sliderResume) sliderResume();
+            if (lastOpener && lastOpener.focus) lastOpener.focus();
+            lastOpener = null;
+        }
+
+        document.querySelectorAll('[data-project-modal]').forEach(function (el) {
+            el.addEventListener('click', function () {
+                openProjectModal(el.getAttribute('data-project-modal'), el);
+            });
+        });
+        projectModal.querySelectorAll('[data-modal-close]').forEach(function (el) {
+            el.addEventListener('click', closeProjectModal);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && projectModal.classList.contains('open')) closeProjectModal();
+        });
+    }
+
+    // ---- Inline toolbox (Free Tools on the home page) ----
+    var toolbox = document.getElementById('toolbox');
+    if (toolbox) {
+        var toolboxPanels = toolbox.querySelectorAll('.toolbox-panel');
+        var toolboxDlForm = document.getElementById('dlForm');
+        var toolboxDlTitle = document.getElementById('dlTitle');
+        var toolboxDlIntro = document.getElementById('dlIntro');
+        var toolboxDlUrl = document.getElementById('dlUrl');
+
+        // The three downloaders share one form; the platform, title,
+        // intro and placeholder switch with the tool that was opened.
+        var DOWNLOADER_INFO = {
+            'youtube-downloader': { platform: 'youtube', title: 'YouTube Video Downloader', intro: 'Paste a YouTube video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.youtube.com/watch?v=...' },
+            'facebook-downloader': { platform: 'facebook', title: 'Facebook Video Downloader', intro: 'Paste a Facebook video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.facebook.com/...' },
+            'instagram-downloader': { platform: 'instagram', title: 'Instagram Downloader', intro: 'Paste an Instagram video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.instagram.com/reel/...' }
+        };
+
+        function openToolbox(slug) {
+            var panelId = 'toolbox-' + slug;
+            var info = DOWNLOADER_INFO[slug];
+            if (info) {
+                panelId = 'toolbox-downloader';
+                if (toolboxDlForm) toolboxDlForm.setAttribute('data-platform', info.platform);
+                if (toolboxDlTitle) toolboxDlTitle.textContent = info.title;
+                if (toolboxDlIntro) toolboxDlIntro.textContent = info.intro;
+                if (toolboxDlUrl) toolboxDlUrl.placeholder = info.placeholder;
+            }
+            var target = document.getElementById(panelId);
+            if (!target) return;
+            toolboxPanels.forEach(function (panel) {
+                panel.hidden = panel !== target;
+            });
+            toolbox.hidden = false;
+            toolbox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.querySelectorAll('[data-tool]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openToolbox(btn.getAttribute('data-tool'));
+            });
+        });
+
+        // PDF Converter tabs: Image to PDF / Word to PDF / PDF to Word.
+        var pdfTabPanels = {
+            img: document.getElementById('pdfTabImg'),
+            word: document.getElementById('pdfTabWord'),
+            pdfword: document.getElementById('pdfTabPdfWord')
+        };
+        toolbox.querySelectorAll('[data-pdf-tab]').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var key = tab.getAttribute('data-pdf-tab');
+                toolbox.querySelectorAll('[data-pdf-tab]').forEach(function (t) {
+                    var active = t === tab;
+                    t.classList.toggle('active', active);
+                    t.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                Object.keys(pdfTabPanels).forEach(function (k) {
+                    var panel = pdfTabPanels[k];
+                    if (panel) panel.hidden = k !== key;
+                });
+            });
+        });
+    }
+
+    // ---- Home contact form: 2.5-second minimum + WhatsApp send ----
+    var homeForm = document.getElementById('homeContactForm');
+    if (homeForm) {
+        var formLoadedAt = Date.now();
+        homeForm.addEventListener('submit', function (e) {
+            var minDelay = parseInt(homeForm.getAttribute('data-min-delay') || '0', 10);
+            if (minDelay > 0 && Date.now() - formLoadedAt < minDelay) {
+                e.preventDefault();
+                var note = document.getElementById('homeFormNote');
+                if (note) note.textContent = 'Please wait a moment before sending.';
+            }
+        });
+    }
+
+    var waSend = document.getElementById('waSend');
+    if (waSend) {
+        waSend.addEventListener('click', function () {
+            var waNumber = waSend.getAttribute('data-wa') || '923188697700';
+            var nameEl = document.getElementById('hName');
+            var subjectEl = document.getElementById('hSubject');
+            var messageEl = document.getElementById('hMessage');
+            var text = 'Assalamualaikum, I am ' + (nameEl ? nameEl.value.trim() : '') + '.';
+            if (subjectEl && subjectEl.value.trim() !== '') text += ' Subject: ' + subjectEl.value.trim() + '.';
+            if (messageEl && messageEl.value.trim() !== '') text += ' ' + messageEl.value.trim();
+            var note = document.getElementById('homeFormNote');
+            if (note) note.textContent = 'Opening WhatsApp...';
+            window.open('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        });
+    }
+
+    // ---- Navbar scroll-spy: the active link follows the section ----
+    var spyLinks = document.querySelectorAll('#mainNav .nav-link');
+    if (spyLinks.length > 0 && 'IntersectionObserver' in window) {
+        var spyItems = [];
+        spyLinks.forEach(function (link) {
+            var href = link.getAttribute('href') || '';
+            var id = null;
+            if (href === '/index.php') id = 'home';
+            else if (href.indexOf('/index.php#') === 0) id = href.split('#')[1];
+            if (!id) return;
+            var section = document.getElementById(id);
+            if (section) spyItems.push({ link: link, section: section });
+        });
+        if (spyItems.length > 0) {
+            var spyObserver = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        spyItems.forEach(function (item) {
+                            item.link.classList.toggle('active', item.section === entry.target);
+                        });
+                    }
+                });
+            }, { rootMargin: '-40% 0px -55% 0px' });
+            spyItems.forEach(function (item) { spyObserver.observe(item.section); });
+        }
     }
 
     function escapeHtml(s) {

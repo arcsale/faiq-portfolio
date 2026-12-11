@@ -33,7 +33,7 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
                 <div class="d-flex align-items-center mb-3">
                     <a class="d-flex align-items-center text-decoration-none" href="/index.php">
                         <span class="logo-circle"><img src="<?= e($logoUrl) ?>" alt="Faiq Imran logo" width="40" height="40"></span>
-                        <span class="brand-text ms-2"><?= e($siteTitle) ?></span>
+                        <span class="brand-stack"><span class="brand-text"><?= e($siteTitle) ?></span><span class="brand-sub">Full Stack Developer</span></span>
                     </a>
                 </div>
                 <p class="footer-text"><?= e($footerText) ?></p>
@@ -47,6 +47,7 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
                     <li><a href="/projects.php">Projects</a></li>
                     <li><a href="/index.php#services">Services</a></li>
                     <li><a href="/tools.php">Free Tools</a></li>
+                    <li><a href="/faq.php">FAQs</a></li>
                     <li><a href="/contact.php">Contact</a></li>
                 </ul>
             </div>
@@ -75,7 +76,7 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
     <div class="footer-bottom">
         <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center py-2">
             <span>&copy; <?= e((string) date('Y')) ?> <?= e($siteTitle) ?>. All rights reserved.<?= $footerBottom !== '' ? ' ' . e($footerBottom) : '' ?></span>
-            <span><a href="/tools.php">Free Tools</a></span>
+            <span><a href="/tools.php">Free Tools</a><?php $footerCv = (string) settings_get('cv_path', 'assets/cv/Faiq_Imran_CV_Enhanced.pdf'); if ($footerCv !== '' && is_file(__DIR__ . '/../' . $footerCv)): ?><a href="/<?= e(ltrim($footerCv, '/')) ?>" download>Download CV</a><?php endif; ?><a href="#" id="footerBackToTop">Back to Top</a></span>
         </div>
     </div>
 </footer>
@@ -89,15 +90,16 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
      bottom-right scroll button. The knowledge base lives in
      assets/js/main.js; no external API is used. -->
 <button type="button" id="chatFab" class="chat-fab" aria-label="Chat with Faiq's Assistant" aria-expanded="false" aria-controls="chatWindow">
-    <svg class="chat-fab-icon chat-fab-icon-chat" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-    <svg class="chat-fab-icon chat-fab-icon-close" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    <span class="chat-fab-logo"><img src="<?= e($logoUrl) ?>" alt="" width="44" height="44"></span>
+    <span class="chat-fab-text"><span class="chat-fab-title">Chat with AI</span><span class="chat-fab-sub">Services, projects, charges</span></span>
+    <svg class="chat-fab-icon-close" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
 </button>
 <section id="chatWindow" class="chat-window" aria-label="Chat with Faiq's Assistant">
     <div class="chat-head">
         <span class="chat-logo"><img src="<?= e($logoUrl) ?>" alt="Faiq Imran logo" width="44" height="44"></span>
         <span class="chat-head-text">
-            <span class="chat-title">Faiq's Assistant</span>
-            <span class="chat-subtitle">Ask me about Faiq's work</span>
+            <span class="chat-title">Faiq Imran</span>
+            <span class="chat-subtitle"><span class="chat-online-dot" aria-hidden="true"></span>AI Assistant, online</span>
         </span>
         <button type="button" id="chatClose" class="chat-close" aria-label="Close chat">&times;</button>
     </div>
@@ -109,7 +111,7 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
         <button type="button" class="chat-chip" data-chat="contact">Contact</button>
     </div>
     <form id="chatForm" class="chat-form" autocomplete="off">
-        <input type="text" id="chatInput" placeholder="Ask about services, projects, charges..." aria-label="Type your message" maxlength="500">
+        <input type="text" id="chatInput" placeholder="Type your question..." aria-label="Type your message" maxlength="500">
         <button type="submit" class="chat-send" aria-label="Send message">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         </button>
@@ -119,20 +121,21 @@ $mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($offi
 <?php
 // Tool pages need their browser libraries before main.js:
 // jsPDF, mammoth.js (Word to PDF), pdf.js (PDF to Word) and docx.js
-// (PDF to Word) for the PDF Maker; qrcodejs for the QR Generator
+// (PDF to Word) for the PDF Converter; qrcodejs for the QR Generator
 // (size + colour work in the browser when the library loads; the
-// server endpoint is the fallback when it does not).
-if (isset($tool) && is_array($tool)):
-    if ($tool['slug'] === 'pdf-maker'): ?>
+// server endpoint is the fallback when it does not). The home page
+// toolbox needs the same libraries ($loadToolLibs, set in index.php).
+$loadPdfLibs = !empty($loadToolLibs) || (isset($tool) && is_array($tool) && $tool['slug'] === 'pdf-maker');
+$loadQrLibs = !empty($loadToolLibs) || (isset($tool) && is_array($tool) && $tool['slug'] === 'qr-generator');
+if ($loadPdfLibs): ?>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
-    <?php endif;
-    if ($tool['slug'] === 'qr-generator'): ?>
+<?php endif;
+if ($loadQrLibs): ?>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <?php endif;
-endif; ?>
+<?php endif; ?>
 <script src="/assets/js/main.js"></script>
 </body>
 </html>

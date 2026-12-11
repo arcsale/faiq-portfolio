@@ -31,7 +31,7 @@ $covers = [
     'tool-facebook.jpg'      => ['Facebook Downloader', 'Save Videos in HD or SD'],
     'tool-instagram.jpg'     => ['Instagram Downloader', 'Save Posts and Reels'],
     'tool-qr.jpg'            => ['QR Code Generator', 'Text or Link to QR in Seconds'],
-    'tool-pdf.jpg'           => ['PDF Maker', 'Text and Images to PDF'],
+    'tool-pdf.jpg'           => ['PDF Converter', 'Text and Images to PDF'],
     'tool-password.jpg'      => ['Password Generator', 'Strong Random Passwords'],
     'tool-word.jpg'          => ['Word Counter', 'Words, Characters and Reading Time'],
 ];

@@ -296,7 +296,7 @@ INSERT INTO tools (title, slug, cover_path, ribbon_text, ribbon_color, descripti
     ('Facebook Video Downloader', 'facebook-downloader', 'assets/img/tools/tool-facebook.webp', '100% Free', '#10B981', 'Paste a Facebook video link and download it in HD or SD.', 2, 1),
     ('Instagram Downloader', 'instagram-downloader', 'assets/img/tools/tool-instagram.webp', '100% Free', '#10B981', 'Paste an Instagram post or reel link and download it.', 3, 1),
     ('QR Code Generator', 'qr-generator', 'assets/img/tools/tool-qr.webp', '100% Free', '#10B981', 'Make a QR code from any text or link and download it as a PNG image.', 4, 1),
-    ('PDF Maker', 'pdf-maker', 'assets/img/tools/tool-pdf.webp', '100% Free', '#10B981', 'Turn your text or images into a clean PDF file in seconds.', 5, 1),
+    ('PDF Converter', 'pdf-maker', 'assets/img/tools/tool-pdf.webp', '100% Free', '#10B981', 'Turn your text or images into a clean PDF file in seconds.', 5, 1),
     ('Password Generator', 'password-generator', 'assets/img/tools/tool-password.webp', '100% Free', '#10B981', 'Make a strong random password with the length and characters you choose.', 6, 1),
     ('Word Counter', 'word-counter', 'assets/img/tools/tool-word.webp', '100% Free', '#10B981', 'Count words, characters, sentences and reading time as you type.', 7, 1)
 ON DUPLICATE KEY UPDATE title = VALUES(title);

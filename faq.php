@@ -35,7 +35,7 @@ $faqs = [
     ],
     [
         'q' => 'Are the free tools really free?',
-        'a' => 'Yes. All seven tools on the Free Tools page are 100 percent free to use: YouTube video downloader, Facebook video downloader, Instagram downloader, QR code generator, PDF Maker, password generator and word counter.',
+        'a' => 'Yes. All seven tools on the Free Tools page are 100 percent free to use: YouTube video downloader, Facebook video downloader, Instagram downloader, QR code generator, PDF Converter, password generator and word counter.',
     ],
     [
         'q' => 'Can Faiq build a POS system for my shop?',

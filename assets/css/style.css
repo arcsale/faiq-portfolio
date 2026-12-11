@@ -419,387 +419,409 @@ body.drawer-open {
 }
 
 /* ---------- Hero slider ---------- */
-.hero-slider {
+/* Preview hero: a 3-slide track (banner-1, banner-2, HTML welcome
+   slide) that crossfades only. No fixed overlay text on top of the
+   images, no dark scrim, no blur: the banner images show whole,
+   with their text baked in. The CTA bar is a glass bar over the
+   bottom of the banner on desktop, and a full-width grid under the
+   banner on phones. */
+
+.hero {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: var(--midnight);
-    overflow: hidden;
-    /* Exactly 16:9, the same aspect as the banner images, at 100%
-       width, so the banner fills the hero edge to edge with no
-       crop, no empty margins on any side and no overflow. The
-       overlay is centred inside it. The CTA buttons live in a bar
-       below the banner, never overlapping it. On tablet/phone
-       widths the 16:9 box is dropped (see below): the overlay
-       content is taller than a 16:9 strip there, so the hero
-       height follows the content instead. */
-    aspect-ratio: 16 / 9;
-    min-height: 480px;
+    border-bottom: 3px solid var(--emerald);
 }
 
-/* Background layers: the logo slide and the banner images. They
-   crossfade (opacity) while the overlay on top never moves. Every
-   slide stays absolutely positioned, so the overlay in normal flow
-   sets the section height and nothing is ever clipped at the
-   bottom. */
+/* The banner box: 16:9, capped at the viewport height under the
+   fixed navbar (72px desktop, 64px mobile). */
+.hero-slider {
+    position: relative;
+    height: min(56.25vw, calc(100svh - 72px));
+    overflow: hidden;
+    background: var(--midnight);
+}
+
+.hero-track {
+    position: absolute;
+    inset: 0;
+}
+
 .hero-slide {
     position: absolute;
     inset: 0;
     opacity: 0;
     visibility: hidden;
-    pointer-events: none;
-    transition: opacity .9s ease, visibility 0s linear .9s;
+    transition: opacity .6s ease, visibility 0s linear .6s;
 }
 
 .hero-slide.active {
     opacity: 1;
     visibility: visible;
-    pointer-events: auto;
-    z-index: 1;
-    transition: opacity .9s ease, visibility 0s;
-}
-
-/* Slide 1: the logo slide. Midnight navy with a soft emerald
-   glow, warm string lights across the top, glowing bokeh orbs,
-   and three small framed gallery pictures of Faiq at the sides,
-   so the welcome slide feels full instead of bare. The logo,
-   welcome text and buttons live in the fixed overlay above this
-   and are not changed. All of this decoration is scoped to this
-   slide only: the banner slides are untouched. */
-.hero-slide-logo {
-    background:
-        radial-gradient(ellipse at center, rgba(16, 185, 129, .20) 0%, rgba(16, 185, 129, .05) 45%, transparent 70%),
-        var(--midnight);
-}
-
-/* Glowing bokeh orbs scattered over the slide, behind the frames. */
-.hero-slide-logo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(circle 90px at 10% 80%, rgba(16, 185, 129, .20), transparent 70%),
-        radial-gradient(circle 60px at 90% 28%, rgba(251, 191, 36, .16), transparent 70%),
-        radial-gradient(circle 110px at 88% 85%, rgba(16, 185, 129, .13), transparent 70%),
-        radial-gradient(circle 50px at 28% 12%, rgba(219, 234, 254, .10), transparent 70%),
-        radial-gradient(circle 70px at 62% 90%, rgba(251, 191, 36, .10), transparent 70%),
-        radial-gradient(circle 130px at 45% 55%, rgba(16, 185, 129, .07), transparent 70%);
-}
-
-/* Warm string lights: two gently sagging wires with glowing amber
-   bulbs (a few emerald ones for the theme), spanning the top. */
-.hero-slide-logo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='260'%20viewBox='0%200%201600%20260'%3E%3Cpath%20d='M0,40%20Q800,150%201600,40'%20fill='none'%20stroke='rgba(219,234,254,0.35)'%20stroke-width='2'/%3E%3Cpath%20d='M0,120%20Q800,220%201600,120'%20fill='none'%20stroke='rgba(219,234,254,0.30)'%20stroke-width='2'/%3E%3Ccircle%20cx='160'%20cy='60'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='160'%20cy='60'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='320'%20cy='75'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='320'%20cy='75'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='480'%20cy='86'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='480'%20cy='86'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='640'%20cy='93'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='640'%20cy='93'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='800'%20cy='95'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='800'%20cy='95'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='960'%20cy='93'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='960'%20cy='93'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='1120'%20cy='86'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1120'%20cy='86'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1280'%20cy='75'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1280'%20cy='75'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1440'%20cy='60'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1440'%20cy='60'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='240'%20cy='146'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='240'%20cy='146'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='480'%20cy='162'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='480'%20cy='162'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='720'%20cy='170'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='720'%20cy='170'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='960'%20cy='168'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='960'%20cy='168'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1200'%20cy='158'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1200'%20cy='158'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1440'%20cy='138'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='1440'%20cy='138'%20r='6'%20fill='%2334D399'/%3E%3C/svg%3E");
-    background-size: 100% auto;
-    background-position: top center;
-    background-repeat: no-repeat;
-}
-
-/* Framed gallery pictures: gold frame, white mat, a small gold
-   pin at the top, slight tilt, soft glow. Shown only on wide
-   screens, where there is room at the sides of the centred
-   overlay; hidden below 1200px so they never crowd the text. */
-.hero-gallery-frame {
-    position: absolute;
-    z-index: 1;
-    display: none;
-    margin: 0;
-    padding: 6px;
-    background: #F8FAFC;
-    border: 3px solid #C9A227;
-    border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 24px rgba(16, 185, 129, .25);
-}
-
-.hero-gallery-frame img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.hero-gallery-frame::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -7px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #FBBF24;
-    border: 2px solid #92400E;
-    transform: translateX(-50%);
-    box-shadow: 0 0 10px rgba(251, 191, 36, .9);
-}
-
-@media (min-width: 1200px) {
-    .hero-gallery-frame {
-        display: block;
-    }
-
-    .hero-gallery-left {
-        left: 84px;
-        top: 50%;
-        width: 160px;
-        height: 200px;
-        transform: translateY(-50%) rotate(-3deg);
-    }
-
-    .hero-gallery-right-top {
-        right: 84px;
-        top: 24%;
-        width: 130px;
-        height: 162px;
-        transform: rotate(2deg);
-    }
-
-    .hero-gallery-right-bottom {
-        right: 84px;
-        top: 53%;
-        width: 130px;
-        height: 162px;
-        transform: rotate(-2deg);
-    }
-
-    .hero-gallery-right-top img,
-    .hero-gallery-right-bottom img {
-        object-position: center 35%;
-    }
-
-    /* Project frames: the same gold-frame style, but landscape
-       (16:9) so each project banner shows whole, with its title
-       readable, exactly like the project cards below. Each one
-       links to its project detail page. */
-    .hero-gallery-project {
-        width: 170px;
-        height: 96px;
-    }
-
-    .hero-gallery-left-top {
-        left: 84px;
-        top: 12%;
-        transform: rotate(-2deg);
-    }
-
-    .hero-gallery-left-bottom {
-        left: 84px;
-        top: 76%;
-        transform: rotate(2deg);
-    }
-
-    .hero-gallery-right-topmost {
-        right: 84px;
-        top: 3%;
-        transform: rotate(2deg);
-    }
-
-    .hero-gallery-right-bottommost {
-        right: 84px;
-        top: 82%;
-        transform: rotate(-2deg);
-    }
-
-    /* Project frames are links: a clear hover lift so they read
-       as clickable, like the project cards below. */
-    a.hero-gallery-frame {
-        transition: transform .25s ease, box-shadow .25s ease;
-    }
-
-    a.hero-gallery-frame:hover,
-    a.hero-gallery-frame:focus-visible {
-        transform: rotate(0deg) scale(1.06);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, .6), 0 0 28px rgba(16, 185, 129, .45);
-        outline: 2px solid #C9A227;
-        outline-offset: 2px;
-    }
-}
-
-/* Banner slides: the full banner image, edge to edge, so the hero
-   content fills the full width with no empty strip on the side.
-   The image is shown at exactly scale 1, never larger: it fills
-   the 16:9 box exactly and never overflows it on any side, so the
-   portrait's head is never cut at the top. (An earlier slow-zoom
-   animation scaled the image to 1.07, which made it overflow the
-   box and crop the head; its keyframes were missing, so the zoom
-   never actually ran, and the dead reference is removed here.)
-   No blur: the banners carry no baked-in text any more (v3 artwork
-   is photo only), so there are no letters to dissolve and the
-   portrait stays sharp. */
-.hero-slide-bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 20%;
-    display: block;
-}
-
-/* Light scrim over every background so the overlay text stays
-   readable over the banner artwork. Kept light on purpose: the
-   banners are photo-only now (no baked-in text to hide), so the
-   portrait must stay clearly visible. An earlier near-opaque
-   scrim + veil hid the photo almost completely; the overlay text
-   also carries its own shadow, so this level is enough. */
-.hero-scrim {
-    position: absolute;
-    inset: 0;
+    transition: opacity .6s ease;
     z-index: 2;
-    background: linear-gradient(180deg, rgba(15, 23, 42, .42) 0%, rgba(15, 23, 42, .50) 55%, rgba(15, 23, 42, .58) 100%);
+}
+
+/* Banner image slides: the image fills the exact banner box so the
+   whole baked-in image shows, never cropped. */
+.hero-slide-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+}
+
+/* Slide 3: the HTML welcome slide. Text on the left/centre, gallery
+   tree on the right; string lights across the top, fireflies behind. */
+.hero-slide-welcome {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px clamp(16px, 4vw, 56px);
+    background:
+        radial-gradient(700px 260px at 85% -10%, rgba(16, 185, 129, .22), transparent 60%),
+        radial-gradient(500px 220px at 8% 110%, rgba(219, 234, 254, .12), transparent 60%),
+        linear-gradient(160deg, #0B1220, #0F172A 55%, #111F36);
+    overflow: hidden;
+}
+
+/* Soft glowing orbs behind the welcome content (fireflies). */
+.hero-slide-welcome::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 16% 28%, rgba(110, 231, 183, .20), transparent 9%),
+        radial-gradient(circle at 30% 70%, rgba(253, 230, 138, .16), transparent 8%),
+        radial-gradient(circle at 68% 22%, rgba(110, 231, 183, .14), transparent 8%),
+        radial-gradient(circle at 80% 76%, rgba(253, 230, 138, .13), transparent 7%),
+        radial-gradient(circle at 46% 44%, rgba(219, 234, 254, .10), transparent 7%);
     pointer-events: none;
 }
 
-/* No second veil any more. The old directional veil existed only
-   to hide the banners' baked-in text; the v3 banners have no text
-   in the artwork, so the veil would only darken the photo. */
+/* Animated string lights across the top of the welcome slide. */
+.hero-slide-welcome::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 150px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='150' viewBox='0 0 1200 150'%3E%3Cpath d='M0 18 Q300 66 600 30 T1200 24' fill='none' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='75' cy='26' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='165' cy='38' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='255' cy='44' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='345' cy='40' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='435' cy='30' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='525' cy='30' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='615' cy='30' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='705' cy='27' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='795' cy='24' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='885' cy='22' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='975' cy='22' r='5' fill='%23FDE68A'/%3E%3Ccircle cx='1065' cy='24' r='5' fill='%236EE7B7'/%3E%3Ccircle cx='1155' cy='26' r='5' fill='%23FDE68A'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 1200px 150px;
+    pointer-events: none;
+}
 
-/* Fixed overlay: centred, full width, in normal flow so the hero
-   grows with its content. Generous padding keeps the heading clear
-   of the navbar and the intro clear of the dots. The CTA buttons
-   are not here: they sit in the bar below the banner. */
-.hero-overlay {
+.hero-welcome-inner {
     position: relative;
-    z-index: 3;
-    max-width: 880px;
-    margin: 0 auto;
-    padding: 56px 76px 56px;
+    z-index: 2;
+    flex: 1 1 auto;
+    min-width: 0;
     text-align: center;
+    max-width: 620px;
+    margin: 0 auto;
 }
 
-.hero-overlay-logo {
-    width: 104px;
-    height: 104px;
-    margin: 0 auto 18px;
+.hero-welcome-logo img {
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
-    overflow: hidden;
     border: 3px solid var(--emerald);
-    box-shadow: 0 0 36px rgba(16, 185, 129, .45);
-}
-
-.hero-overlay-logo img {
-    width: 100%;
-    height: 100%;
+    box-shadow: 0 0 30px rgba(16, 185, 129, .45);
     object-fit: cover;
 }
 
 .hero-greeting {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    font-family: var(--font-sub);
     color: var(--mint);
-    margin-bottom: 8px;
+    font-size: 1.15rem;
+    letter-spacing: .5px;
+    margin: 14px 0 6px;
 }
 
-.hero-overlay h1 {
+.hero-slide-welcome h1 {
     font-family: var(--font-head);
-    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-size: clamp(2rem, 5vw, 3.4rem);
     font-weight: 700;
     color: var(--ice);
-    line-height: 1.2;
-    margin-bottom: 14px;
-    overflow-wrap: break-word;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+    line-height: 1.1;
+    margin: 0 0 14px;
 }
 
 .hero-divider {
     width: 120px;
     height: 3px;
-    margin: 0 auto 18px;
+    margin: 0 auto 16px;
     border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
 .hero-intro {
     color: var(--silver);
-    font-size: 1.05rem;
+    font-size: clamp(.95rem, 1.6vw, 1.08rem);
     line-height: 1.65;
-    max-width: 640px;
-    margin: 0 auto 24px;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, .4);
+    max-width: 560px;
+    margin: 0 auto;
 }
 
-/* (The CTA buttons used to live here in .hero-buttons; they now
-   sit in the .hero-cta-bar below the banner.) */
+/* Gallery tree on the right of the welcome slide: a drawn tree with
+   five framed pictures (About Me, ArcSale, Jhang Elite Club,
+   DecodeSlab Task 1, Web Development). The pictures link to the
+   section or open the project popup, exactly like the cards do. */
+.hero-tree {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 300px;
+    height: 92%;
+    display: flex;
+    gap: 8px;
+}
 
+.hero-tree > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.hero-tree-col {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.hero-tree-frame {
+    display: block;
+    width: 118px;
+    max-width: 100%;
+    text-align: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+}
+
+.hero-tree-frame img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: 3px solid #fff;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
+    display: block;
+}
+
+.hero-tree-frame:nth-child(odd) img { transform: rotate(-2deg); }
+.hero-tree-frame:nth-child(even) img { transform: rotate(2deg); }
+
+.hero-tree-frame:hover img,
+.hero-tree-frame:focus-visible img {
+    border-color: var(--emerald);
+    box-shadow: 0 8px 24px rgba(16, 185, 129, .45);
+}
+
+.hero-tree-label {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ice);
+    background: rgba(15, 23, 42, .78);
+    border: 1px solid rgba(16, 185, 129, .4);
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+/* Prev/next arrows: 50px circles, vertically centred on desktop. */
 .hero-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 5;
-    width: 48px;
-    height: 48px;
+    z-index: 6;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    border: 1px solid var(--emerald);
-    background: rgba(15, 23, 42, .75);
-    color: var(--emerald);
+    border: 1px solid rgba(219, 234, 254, .35);
+    background: rgba(15, 23, 42, .55);
+    color: var(--ice);
     font-size: 1.6rem;
     line-height: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all .25s ease;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background .25s ease, border-color .25s ease;
 }
 
-.hero-arrow:hover {
+.hero-arrow:hover,
+.hero-arrow:focus-visible {
     background: var(--emerald);
+    border-color: var(--emerald);
     color: #fff;
 }
 
-.hero-prev { left: 14px; }
-.hero-next { right: 14px; }
+.hero-prev { left: 16px; }
+.hero-next { right: 16px; }
 
-/* Dots: on the banner itself, at the bottom of the hero box, so
-   they always sit with the banner they control. */
+/* Dots: above the CTA glass bar on desktop (bottom 96px), at the very
+   bottom of the banner on phones. The active dot widens to 30px with
+   a sky-to-emerald-to-mint gradient. The 44px button is the tap target. */
 .hero-dots {
     position: absolute;
-    bottom: 18px;
-    left: 0;
-    right: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 96px;
+    z-index: 6;
     display: flex;
-    justify-content: center;
-    gap: 10px;
-    z-index: 5;
+    gap: 4px;
 }
 
-.hero-dots button {
+.hero-dot {
     width: 44px;
     height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 50%;
+    background: none;
     border: none;
-    background: rgba(219, 234, 254, .4);
-    background-clip: content-box;
-    padding: 16px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
 }
 
-.hero-dots button.active {
-    /* background-color, not the background shorthand: the
-       shorthand resets background-clip to border-box and the
-       emerald filled the whole 44px button, a 55px blob. */
-    background-color: var(--emerald);
-    transform: scale(1.25);
+.hero-dot::after {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgba(219, 234, 254, .55);
+    transition: width .3s ease, background .3s ease;
 }
 
-/* CTA bar: directly below the banner, never overlapping it. The
-   buttons are centred in the middle of the bar, clear of the
-   fixed chat button (bottom-left corner) and the scroll button
-   (bottom-right corner), so no floating button can cover them.
-   On phones the buttons stack vertically, still centred and
-   narrow enough to stay clear of both corner buttons. */
+.hero-dot.active::after {
+    width: 30px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #38BDF8, #10B981, #6EE7B7);
+}
+
+/* CTA bar: a glass bar over the bottom of the banner on desktop;
+   a full-width 2-column grid under the banner on phones. */
 .hero-cta-bar {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: clamp(14px, 2.5vh, 24px);
+    z-index: 7;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
     gap: 10px;
-    padding: 28px 20px 36px;
-    background: var(--midnight);
+    align-items: center;
+    max-width: 700px;
+    padding: 10px 14px;
+    background: rgba(15, 23, 42, .55);
+    border: 1px solid rgba(16, 185, 129, .5);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+.hero-cta-bar .btn {
+    white-space: nowrap;
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+    /* Shift right so the bottom-left chat pill never covers
+       "View Projects". */
+    .hero-cta-bar {
+        left: auto;
+        right: 84px;
+        transform: none;
+    }
+}
+
+@media (max-width: 1200px) {
+    .hero-tree { flex-basis: 240px; }
+    .hero-tree-frame { width: 96px; }
+}
+
+@media (max-width: 991px) {
+    .hero-slider { height: min(56.25vw, calc(100svh - 64px)); }
+}
+
+@media (max-width: 760px) {
+    .hero-slide-welcome {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+
+    .hero-welcome-logo img {
+        width: 72px;
+        height: 72px;
+    }
+
+    .hero-greeting {
+        font-size: .95rem;
+        margin: 8px 0 4px;
+    }
+
+    .hero-slide-welcome h1 {
+        font-size: clamp(1.45rem, 6vw, 1.9rem);
+        margin-bottom: 8px;
+    }
+
+    .hero-divider { margin-bottom: 10px; }
+
+    .hero-intro {
+        font-size: .88rem;
+        line-height: 1.5;
+    }
+
+    .hero-tree { flex-basis: 190px; }
+    .hero-tree-frame { width: 74px; }
+    .hero-tree-label { display: none; }
+
+    .hero-arrow {
+        top: auto;
+        bottom: 50px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+    }
+
+    .hero-prev { left: 10px; }
+    .hero-next { right: 10px; }
+
+    .hero-dots { bottom: 2px; }
+
+    .hero-cta-bar {
+        position: static;
+        transform: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        max-width: none;
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        padding: 12px 14px;
+    }
+
+    .hero-cta-bar .btn { width: 100%; }
+    .hero-cta-bar .btn:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 340px) {
+    /* The tree is hidden on the narrowest phones. */
+    .hero-tree { display: none; }
 }
 
 /* ---------- Sections ---------- */
@@ -1465,8 +1487,8 @@ body.drawer-open {
     right: 20px;
     bottom: 20px;
     z-index: 1020;
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     border: none;
     border-radius: 50%;
     background: var(--emerald);
@@ -1959,21 +1981,20 @@ body.drawer-open {
     border: 1px solid rgba(15, 23, 42, .15);
 }
 
-/* Short desktop viewports: compact the hero overlay so the
-   heading, intro, buttons and dots still fit within the first
-   viewport height below the navbar on short laptop screens. */
+/* Short desktop viewports: compact the welcome slide so the logo,
+   heading, intro and tree still fit within the first viewport
+   height below the navbar on short laptop screens. */
 @media (min-width: 992px) and (max-height: 760px) {
-    .hero-overlay {
-        padding: 32px 76px 32px;
+    .hero-welcome-logo img {
+        width: 84px;
+        height: 84px;
     }
 
-    .hero-overlay-logo {
-        width: 88px;
-        height: 88px;
-        margin-bottom: 12px;
+    .hero-greeting {
+        margin: 8px 0 4px;
     }
 
-    .hero-overlay h1 {
+    .hero-slide-welcome h1 {
         font-size: 2.3rem;
         margin-bottom: 10px;
     }
@@ -1982,9 +2003,7 @@ body.drawer-open {
         margin-bottom: 12px;
     }
 
-    .hero-intro {
-        margin-bottom: 18px;
-    }
+    .hero-tree-frame { width: 96px; }
 }
 
 /* ---------- Responsive ---------- */
@@ -1995,30 +2014,6 @@ body.drawer-open {
         padding: 10px 0;
     }
 
-    /* Below desktop the 16:9 box is dropped: at 768px a 16:9 hero
-       is only 432px tall while the overlay needs about 570px, so
-       the hero height follows the content instead. The backgrounds
-       still fill edge to edge (cover), so there are no bars. */
-    .hero-slider {
-        aspect-ratio: auto;
-        min-height: 0;
-    }
-
-    /* On tall narrow heroes the 16:9 banner is cropped at the
-       sides; keep the portrait (right side of the artwork) in
-       frame instead of cropping it out. */
-    .hero-slide-bg img {
-        object-position: 80% center;
-    }
-
-    .hero-overlay {
-        padding: 48px 60px 84px;
-    }
-
-    .hero-arrow {
-        width: 44px;
-        height: 44px;
-    }
 }
 
 @media (max-width: 576px) {
@@ -2033,43 +2028,6 @@ body.drawer-open {
     .logo-circle {
         width: 40px;
         height: 40px;
-    }
-
-    .hero-slider {
-        min-height: 0;
-    }
-
-    .hero-overlay {
-        padding: 40px 20px 68px;
-    }
-
-    /* Phones: the CTA buttons stack vertically and stay centred
-       in a narrow column, clear of the fixed chat button
-       (bottom-left) and scroll button (bottom-right). */
-    .hero-cta-bar {
-        flex-direction: column;
-        padding: 24px 20px 32px;
-    }
-
-    .hero-cta-bar .btn {
-        width: 220px;
-        text-align: center;
-    }
-
-    .hero-overlay-logo {
-        width: 84px;
-        height: 84px;
-        margin-bottom: 14px;
-    }
-
-    /* Arrows are hidden on phones: at 320px they would sit on top
-       of the centred text. Dots and auto-slide still work. */
-    .hero-arrow {
-        display: none;
-    }
-
-    .hero-dots {
-        bottom: 12px;
     }
 
     /* Card images keep their 16:9 aspect at every width. */
@@ -2097,8 +2055,8 @@ body.drawer-open {
     .scroll-btn {
         right: 12px;
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        width: 44px;
-        height: 44px;
+        width: 52px;
+        height: 52px;
     }
 
     .scroll-btn svg {
@@ -2230,5 +2188,516 @@ body.drawer-open {
 @media (prefers-reduced-motion: reduce) {
     .faq-icon {
         transition: none;
+    }
+}
+
+/* ================================================================
+   Preview parity (2026-12-11 rebuild): rules that make the PHP
+   home page match the "Faiq Imran Portfolio Preview" exactly.
+   ================================================================ */
+
+/* ---------- Navbar: brand subtitle + collapse at 1080px ---------- */
+.brand-stack {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    margin-left: 8px;
+}
+
+.brand-sub {
+    font-family: var(--font-body);
+    font-size: .72rem;
+    font-weight: 500;
+    color: var(--mint);
+    letter-spacing: .2px;
+    white-space: nowrap;
+}
+
+/* The preview collapses the navbar into the burger drawer at
+   1080px (Bootstrap's lg breakpoint is 992px). */
+@media (max-width: 1080px) {
+    #mainNav { display: none !important; }
+    .fp-navbar .navbar-toggler { display: block; }
+}
+
+/* ---------- Services section: light blue #EFF6FF (preview) ---------- */
+.section-blue {
+    background: #EFF6FF;
+    color: var(--slate);
+}
+
+.section-blue .section-title { color: var(--slate); }
+.section-blue .section-lead { color: #475569; }
+
+.section-blue .fp-card {
+    background: #fff;
+    border-color: rgba(15, 23, 42, .08);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+}
+
+.section-blue .fp-card:hover {
+    box-shadow: 0 14px 32px rgba(15, 23, 42, .14), 0 0 22px rgba(16, 185, 129, .18);
+}
+
+.section-blue .fp-card-body h3 { color: var(--slate); }
+.section-blue .fp-card-body p { color: #475569; }
+
+.section-blue .tech-tags .tag {
+    background: rgba(16, 185, 129, .1);
+    color: #047857;
+}
+
+/* Service card image: 16:10 in the preview (projects/tools stay 16:9). */
+.fp-card-img--service { aspect-ratio: 16 / 10; }
+
+/* Checkmark feature lists (services + project popup). */
+.service-features,
+.project-modal-features {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 12px;
+    color: var(--silver);
+}
+
+.service-features li,
+.project-modal-features li {
+    position: relative;
+    padding-left: 26px;
+    margin-bottom: 6px;
+    font-size: .95rem;
+}
+
+.service-features li::before,
+.project-modal-features li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--emerald) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+
+.section-light .service-features li,
+.section-blue .service-features li { color: #475569; }
+
+/* ---------- Skills: filter pills + 4-column grid ---------- */
+.skill-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.skill-filter {
+    border: 1px solid rgba(16, 185, 129, .45);
+    background: transparent;
+    color: var(--ice);
+    font-weight: 600;
+    font-size: .92rem;
+    padding: 8px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.skill-filter:hover {
+    border-color: var(--emerald);
+    color: var(--mint);
+}
+
+.skill-filter.active {
+    background: linear-gradient(135deg, #10B981, #059669);
+    border-color: transparent;
+    color: #fff;
+}
+
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+@media (max-width: 820px) {
+    .skills-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .skills-grid { grid-template-columns: 1fr; }
+}
+
+.skill-card[hidden] { display: none; }
+
+.skill-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 10px;
+}
+
+.skill-chip {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    color: var(--mint);
+    background: rgba(16, 185, 129, .14);
+    border: 1px solid rgba(16, 185, 129, .35);
+    padding: 2px 9px;
+    border-radius: 12px;
+}
+
+.skill-level {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--silver);
+}
+
+/* ---------- Free Tools: preview grid + diagonal ribbon ---------- */
+.tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1100px) {
+    .tools-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 820px) {
+    .tools-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .tools-grid { grid-template-columns: 1fr; }
+}
+
+/* Diagonal "100% FREE" ribbon across the top-right corner. */
+.card-ribbon--diagonal {
+    top: 16px;
+    right: -38px;
+    padding: 5px 40px;
+    border-radius: 0;
+    transform: rotate(45deg);
+    text-transform: uppercase;
+    font-size: .72rem;
+    white-space: nowrap;
+}
+
+/* ---------- Inline toolbox (opens under the tools grid) ---------- */
+.toolbox {
+    margin-top: 28px;
+    background: #1E293B;
+    border: 1px solid rgba(219, 234, 254, .12);
+    border-radius: 16px;
+    padding: 28px;
+    scroll-margin-top: 84px;
+}
+
+.toolbox h3 {
+    color: var(--ice);
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+}
+
+.toolbox > p { color: var(--silver); }
+
+.toolbox-panel[hidden] { display: none; }
+
+.tool-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.tool-tab {
+    border: 1px solid rgba(16, 185, 129, .45);
+    background: transparent;
+    color: var(--ice);
+    font-weight: 600;
+    font-size: .9rem;
+    padding: 7px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.tool-tab:hover {
+    border-color: var(--emerald);
+    color: var(--mint);
+}
+
+.tool-tab.active {
+    background: linear-gradient(135deg, #10B981, #059669);
+    border-color: transparent;
+    color: #fff;
+}
+
+.tool-tab-panel[hidden] { display: none; }
+
+/* ---------- Project detail popup ---------- */
+.project-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+}
+
+.project-modal.open { display: flex; }
+
+.project-modal-scrim {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, .78);
+    backdrop-filter: blur(2px);
+}
+
+.project-modal-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .14);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+}
+
+/* Sticky circular close button, top-right of the sheet. */
+.project-modal-close {
+    position: sticky;
+    top: 12px;
+    align-self: flex-end;
+    flex: 0 0 auto;
+    margin: 12px 12px -44px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(15, 23, 42, .75);
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.project-modal-close:hover { background: var(--emerald); }
+
+.project-modal-banner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+}
+
+.project-modal-body { padding: 20px 24px 24px; }
+
+.project-modal-body h3 {
+    color: var(--ice);
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+}
+
+.project-modal-body > p { color: var(--silver); }
+
+.project-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* ---------- About facts grid ---------- */
+.about-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.about-fact {
+    background: rgba(15, 23, 42, .04);
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.about-fact strong {
+    display: block;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #64748B;
+    margin-bottom: 2px;
+}
+
+.about-fact span,
+.about-fact a {
+    color: var(--slate);
+    font-weight: 600;
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 576px) {
+    .about-facts { grid-template-columns: 1fr; }
+}
+
+/* ---------- Home contact: info left, form right ---------- */
+.contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 24px;
+    align-items: start;
+}
+
+@media (max-width: 980px) {
+    .contact-grid { grid-template-columns: 1fr; }
+}
+
+.contact-form-note {
+    font-size: .9rem;
+    color: var(--silver);
+    margin-top: 12px;
+}
+
+.section-light .contact-form-note { color: #64748B; }
+
+/* ---------- Footer: Quick Links in 2 columns, spaced bottom links ---------- */
+.footer-links {
+    column-count: 2;
+    column-gap: 24px;
+}
+
+.footer-links li { break-inside: avoid; }
+
+.footer-bottom a + a { margin-left: 18px; }
+
+/* ---------- Chatbot: pill launcher, preview panel size/bubbles ---------- */
+.chat-fab {
+    width: auto;
+    height: 56px;
+    padding: 6px 18px 6px 6px;
+    border-radius: 28px;
+    gap: 10px;
+}
+
+.chat-fab-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex: 0 0 auto;
+    border: 2px solid rgba(255, 255, 255, .6);
+}
+
+.chat-fab-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-fab-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
+    text-align: left;
+}
+
+.chat-fab-title {
+    font-weight: 700;
+    font-size: .95rem;
+    color: #fff;
+}
+
+.chat-fab-sub {
+    font-size: .7rem;
+    color: rgba(255, 255, 255, .85);
+}
+
+.chat-fab-icon-close { display: none; }
+
+.chat-fab.open .chat-fab-logo,
+.chat-fab.open .chat-fab-text { display: none; }
+
+.chat-fab.open .chat-fab-icon-close { display: block; }
+
+.chat-fab.open {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+}
+
+.chat-window {
+    width: min(420px, calc(100vw - 28px));
+    height: min(780px, calc(100dvh - 118px));
+    min-height: 540px;
+}
+
+/* Bot replies: midnight navy bubbles (preview). */
+.chat-msg.bot {
+    background: var(--midnight);
+    color: var(--ice);
+}
+
+.chat-msg.bot a { color: var(--mint); }
+.chat-msg.bot a:hover { color: #fff; }
+
+/* Visitor messages: white bubbles with blue text (preview). */
+.chat-msg.user { color: #1E40AF; }
+
+/* Pulsing green "online" dot next to "AI Assistant, online". */
+.chat-online-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22C55E;
+    margin-right: 5px;
+    animation: chat-online-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes chat-online-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .5); }
+    50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+}
+
+@media (max-width: 520px) {
+    .chat-fab {
+        height: 48px;
+        padding: 4px 14px 4px 4px;
+    }
+
+    .chat-fab-logo { width: 40px; height: 40px; }
+    .chat-fab-title { font-size: .85rem; }
+    .chat-fab-sub { font-size: .65rem; }
+
+    .chat-fab.open {
+        width: 48px;
+        height: 48px;
+    }
+
+    .chat-window {
+        left: 10px;
+        right: 10px;
+        width: auto;
+        bottom: 76px;
+        height: calc(100dvh - 98px);
+        min-height: 0;
     }
 }

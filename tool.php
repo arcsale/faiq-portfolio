@@ -77,11 +77,11 @@ $platforms = [
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label" for="qrSize">Size (pixels)</label>
+                            <label class="form-label" for="qrSize">Size</label>
                             <select class="form-select" id="qrSize">
-                                <option value="128">128</option>
-                                <option value="256" selected>256</option>
-                                <option value="512">512</option>
+                                <option value="200">Small (200)</option>
+                                <option value="300" selected>Medium (300)</option>
+                                <option value="420">Large (420)</option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -110,7 +110,7 @@ $platforms = [
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="pwLength">Length: <span id="pwLengthVal">16</span></label>
-                        <input type="range" class="form-range" id="pwLength" min="6" max="64" value="16">
+                        <input type="range" class="form-range" id="pwLength" min="8" max="64" value="16">
                     </div>
                     <div class="row g-2">
                         <div class="col-6 col-md-3"><div class="form-check"><input class="form-check-input" type="checkbox" id="pwUpper" checked><label class="form-check-label" for="pwUpper">A-Z</label></div></div>
@@ -124,24 +124,6 @@ $platforms = [
                         <div class="skill-bar mt-1"><span id="pwStrengthBar" style="width:80%;"></span></div>
                     </div>
                 </form>
-                <script>
-                (function () {
-                    var btn = document.getElementById('pwCopy');
-                    var out = document.getElementById('pwOutput');
-                    if (!btn || !out) return;
-                    btn.addEventListener('click', function () {
-                        if (!out.value) return;
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            navigator.clipboard.writeText(out.value).then(function () { btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); });
-                        } else {
-                            out.select();
-                            document.execCommand('copy');
-                            btn.textContent = 'Copied!';
-                            setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
-                        }
-                    });
-                })();
-                </script>
 
             <?php elseif ($tool['slug'] === 'word-counter'): ?>
                 <p style="color:var(--silver);">Paste your text below and see the word count instantly. Your text never leaves your browser.</p>
@@ -153,7 +135,7 @@ $platforms = [
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcWords">0</div><div class="stat-label">Words</div></div></div>
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcChars">0</div><div class="stat-label">Characters</div></div></div>
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcSentences">0</div><div class="stat-label">Sentences</div></div></div>
-                    <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcParagraphs">0</div><div class="stat-label">Paragraphs</div></div></div>
+                    <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcNoSpaces">0</div><div class="stat-label">No spaces</div></div></div>
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcReading">Less than 1 min</div><div class="stat-label">Reading time</div></div></div>
                 </div>
 
