@@ -104,6 +104,20 @@ $heroAlts = [
     'I Build Websites That Work. From POS systems to membership websites, I turn ideas into real working software for real businesses.',
 ];
 
+/** Mobile banner: a portrait (4:5) variant of a banner image, shown on
+    phones (<=760px) where the 16:9 banner's baked-in text is too small
+    to read. The variant lives next to the desktop file with "-mobile"
+    before the extension; when it is missing, the desktop image is
+    used at every width. */
+$heroPicture = static function (string $src, string $alt, bool $lazy): string {
+    $mobile = (string) preg_replace('/(\.[^.]+)$/', '-mobile$1', $src);
+    $img = '<img src="' . e($src) . '" alt="' . e($alt) . '"' . ($lazy ? ' loading="lazy"' : '') . '>';
+    if ($mobile !== $src && $mobile !== '' && is_file(BASE_PATH . $mobile)) {
+        return '<picture><source media="(max-width: 760px)" srcset="' . e($mobile) . '">' . $img . '</picture>';
+    }
+    return $img;
+};
+
 /** Welcome-slide gallery tree: five framed pictures. */
 $projectsBySlug = [];
 foreach ($projects as $p) {
@@ -166,10 +180,10 @@ if ($projectJson === false) {
     <div class="hero-slider" id="heroSlider">
         <div class="hero-track">
             <div class="hero-slide hero-slide-img active">
-                <img src="<?= e($heroPhotos[0]) ?>" alt="<?= e($heroAlts[0]) ?>">
+                <?= $heroPicture($heroPhotos[0], $heroAlts[0], false) ?>
             </div>
             <div class="hero-slide hero-slide-img" aria-hidden="true">
-                <img src="<?= e($heroPhotos[1]) ?>" alt="<?= e($heroAlts[1]) ?>" loading="lazy">
+                <?= $heroPicture($heroPhotos[1], $heroAlts[1], true) ?>
             </div>
             <div class="hero-slide hero-slide-welcome" aria-hidden="true">
                 <div class="hero-welcome-inner">

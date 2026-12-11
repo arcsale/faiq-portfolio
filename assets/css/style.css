@@ -470,6 +470,14 @@ body.drawer-open {
     display: block;
 }
 
+/* The <picture> wrapper (desktop image + portrait mobile variant)
+   must fill the slide exactly like the <img> does. */
+.hero-slide-img picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 /* Slide 3: the HTML welcome slide. Text on the left/centre, gallery
    tree on the right; string lights across the top, fireflies behind.
    The extra bottom padding keeps the tree clear of the glass CTA bar
@@ -764,6 +772,10 @@ body.drawer-open {
 }
 
 @media (max-width: 760px) {
+    /* Phones show the portrait (4:5) mobile banners, so the baked-in
+       text stays big enough to read: the track is 125vw tall. */
+    .hero-slider { height: min(125vw, calc(100svh - 64px)); }
+
     .hero-slide-welcome {
         padding: 12px 14px;
         gap: 8px;
@@ -795,18 +807,15 @@ body.drawer-open {
     .hero-tree-frame { width: 74px; }
     .hero-tree-label { display: none; }
 
-    .hero-arrow {
-        top: auto;
-        bottom: 50px;
-        transform: none;
-        width: 44px;
-        height: 44px;
-    }
+    /* No arrows on phones: swipe (45px) and the dots navigate. The
+       arrows would sit on top of the banner text at this width. */
+    .hero-arrow { display: none; }
 
     .hero-prev { left: 10px; }
     .hero-next { right: 10px; }
 
-    .hero-dots { bottom: 2px; }
+    /* Dots sit on a dark pill so they stay readable over the banner. */
+    .hero-dots { bottom: 8px; background: rgba(15, 23, 42, .6); border-radius: 20px; padding: 0 8px; }
 
     .hero-cta-bar {
         position: static;
