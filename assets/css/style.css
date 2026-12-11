@@ -25,7 +25,7 @@ html {
     /* Anchor links (#about, #skills, ...) stop 80px below the
        viewport top so the fixed navbar never covers a section
        heading when a nav link is clicked. */
-    scroll-padding-top: 80px;
+    scroll-padding-top: 96px;
     overflow-x: clip;
 }
 
@@ -471,12 +471,14 @@ body.drawer-open {
 }
 
 /* Slide 3: the HTML welcome slide. Text on the left/centre, gallery
-   tree on the right; string lights across the top, fireflies behind. */
+   tree on the right; string lights across the top, fireflies behind.
+   The extra bottom padding keeps the tree clear of the glass CTA bar
+   that overlays the bottom of the banner. */
 .hero-slide-welcome {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 20px clamp(16px, 4vw, 56px);
+    padding: 20px clamp(16px, 4vw, 56px) 96px;
     background:
         radial-gradient(700px 260px at 85% -10%, rgba(16, 185, 129, .22), transparent 60%),
         radial-gradient(500px 220px at 8% 110%, rgba(219, 234, 254, .12), transparent 60%),
@@ -572,7 +574,7 @@ body.drawer-open {
     position: relative;
     z-index: 2;
     flex: 0 0 300px;
-    height: 92%;
+    height: 80%;
     display: flex;
     gap: 8px;
 }
@@ -598,7 +600,7 @@ body.drawer-open {
 
 .hero-tree-frame {
     display: block;
-    width: 118px;
+    width: 96px;
     max-width: 100%;
     text-align: center;
     background: none;
@@ -614,6 +616,10 @@ body.drawer-open {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+    /* The project covers are 16:9 banners with the title on the
+       left; keep the left edge (the title) fully visible and crop
+       the right side instead. */
+    object-position: left center;
     border: 3px solid #fff;
     border-radius: 8px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
