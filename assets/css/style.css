@@ -2740,3 +2740,16 @@ body.drawer-open {
         min-height: 0;
     }
 }
+
+/* ---- Free games: animations ---- */
+@keyframes tttPop {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+}
+.ttt-cell.filled { animation: tttPop 0.25s ease-out; }
+@keyframes tttWinGlow {
+    from { box-shadow: 0 0 4px rgba(16, 185, 129, 0.5); }
+    to { box-shadow: 0 0 20px rgba(16, 185, 129, 0.95); }
+}
+.ttt-cell.ttt-win { background: #10B981 !important; color: #0F172A !important; animation: tttWinGlow 0.6s ease-in-out infinite alternate; }

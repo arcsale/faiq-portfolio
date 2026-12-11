@@ -1173,6 +1173,7 @@
             var delta = ((target - wheelRot) % twoPi + twoPi) % twoPi;
             var total = wheelRot + twoPi * 5 + delta;
             var start = wheelRot, startTime = null, duration = 4200;
+            var lastSeg = -1;
             wheelSpinning = true;
             if (pickSubmit) pickSubmit.disabled = true;
             if (pickResult) pickResult.hidden = true;
@@ -1182,6 +1183,8 @@
                 var ease = 1 - Math.pow(1 - p, 5);
                 wheelRot = start + (total - start) * ease;
                 drawWheel();
+                var segNow = Math.floor(((((-Math.PI / 2 - wheelRot) % twoPi) + twoPi) % twoPi) / seg);
+                if (segNow !== lastSeg) { lastSeg = segNow; gameSound('tick'); }
                 if (p < 1) {
                     requestAnimationFrame(frame);
                 } else {
@@ -1189,6 +1192,7 @@
                     if (pickSubmit) pickSubmit.disabled = false;
                     if (pickName) pickName.textContent = wheelNames[winner];
                     if (pickResult) pickResult.hidden = false;
+                    gameSound('win');
                 }
             }
             requestAnimationFrame(frame);
@@ -1202,6 +1206,59 @@
         });
     }
 
+
+
+    // ---- Game sounds (Web Audio, no files needed) ----
+    var gameSoundOn = true;
+    try { gameSoundOn = localStorage.getItem('gameSound') !== 'off'; } catch (e) {}
+    var gameAudioCtx = null;
+    function gameAudio() {
+        if (!gameAudioCtx) {
+            try { gameAudioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+        }
+        if (gameAudioCtx && gameAudioCtx.state === 'suspended') gameAudioCtx.resume();
+        return gameAudioCtx;
+    }
+    function gameBeep(freq, dur, type, vol, delay, slideTo) {
+        if (!gameSoundOn) return;
+        var ctx = gameAudio();
+        if (!ctx) return;
+        var t = ctx.currentTime + (delay || 0);
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(vol || 0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+    }
+    function gameSound(name) {
+        if (name === 'flap') gameBeep(500, 0.12, 'square', 0.07, 0, 950);
+        else if (name === 'score') { gameBeep(880, 0.12, 'sine', 0.15); gameBeep(1318, 0.18, 'sine', 0.15, 0.1); }
+        else if (name === 'hit') gameBeep(220, 0.4, 'sawtooth', 0.16, 0, 55);
+        else if (name === 'click') gameBeep(650, 0.06, 'sine', 0.12);
+        else if (name === 'win') { [523, 659, 784, 1046].forEach(function (f, i) { gameBeep(f, 0.18, 'sine', 0.15, i * 0.11); }); }
+        else if (name === 'draw') { gameBeep(440, 0.15, 'sine', 0.12); gameBeep(440, 0.15, 'sine', 0.12, 0.18); }
+        else if (name === 'tick') gameBeep(1150, 0.04, 'square', 0.05);
+    }
+    function syncSoundButtons() {
+        document.querySelectorAll('.game-sound-btn').forEach(function (b) {
+            b.textContent = gameSoundOn ? 'Sound: On' : 'Sound: Off';
+        });
+    }
+    document.querySelectorAll('.game-sound-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+            gameSoundOn = !gameSoundOn;
+            try { localStorage.setItem('gameSound', gameSoundOn ? 'on' : 'off'); } catch (e) {}
+            syncSoundButtons();
+            if (gameSoundOn) gameSound('click');
+        });
+    });
+    syncSoundButtons();
 
     // ---- Flappy Bird ----
     var flappyCanvas = document.getElementById('flappyCanvas');
@@ -1226,20 +1283,60 @@
             if (flappyStatus) flappyStatus.textContent = 'Tap Start, then tap the game or press Space to flap.';
         }
         function fDraw() {
-            fctx.fillStyle = '#0F172A';
+            var sky = fctx.createLinearGradient(0, 0, 0, FH);
+            sky.addColorStop(0, '#7DD3FC');
+            sky.addColorStop(0.6, '#BAE6FD');
+            sky.addColorStop(1, '#E0F2FE');
+            fctx.fillStyle = sky;
             fctx.fillRect(0, 0, FW, FH);
-            fctx.fillStyle = '#22C55E';
-            fPipes.forEach(function (p) {
-                fctx.fillRect(p.x, 0, 64, p.top);
-                fctx.fillRect(p.x, p.top + 150, 64, FH - p.top - 150);
-                fctx.fillStyle = '#16A34A';
-                fctx.fillRect(p.x, p.top - 18, 64, 18);
-                fctx.fillRect(p.x, p.top + 150, 64, 18);
-                fctx.fillStyle = '#22C55E';
+            fctx.fillStyle = '#FDE68A';
+            fctx.beginPath();
+            fctx.arc(FW - 62, 58, 26, 0, Math.PI * 2);
+            fctx.fill();
+            fctx.fillStyle = 'rgba(253, 230, 138, 0.35)';
+            fctx.beginPath();
+            fctx.arc(FW - 62, 58, 38, 0, Math.PI * 2);
+            fctx.fill();
+            fctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            var clouds = [[60, 90], [240, 150], [120, 210]];
+            clouds.forEach(function (c, ci) {
+                var cxp = (((c[0] - fFrame * 0.4 - ci * 130) % (FW + 160)) + FW + 160) % (FW + 160) - 80;
+                fctx.beginPath();
+                fctx.ellipse(cxp, c[1], 34, 14, 0, 0, Math.PI * 2);
+                fctx.ellipse(cxp + 22, c[1] + 4, 24, 11, 0, 0, Math.PI * 2);
+                fctx.ellipse(cxp - 22, c[1] + 5, 22, 10, 0, 0, Math.PI * 2);
+                fctx.fill();
             });
-            fctx.fillStyle = '#1E293B';
-            fctx.fillRect(0, FH - 24, FW, 24);
+            fctx.fillStyle = '#86EFAC';
+            fctx.beginPath();
+            fctx.arc(70, FH - 24, 120, Math.PI, 0);
+            fctx.fill();
+            fctx.beginPath();
+            fctx.arc(FW - 60, FH - 24, 150, Math.PI, 0);
+            fctx.fill();
+            fPipes.forEach(function (p) {
+                fctx.fillStyle = '#22C55E';
+                fctx.strokeStyle = '#14532D';
+                fctx.lineWidth = 2;
+                fctx.fillRect(p.x, 0, 64, p.top);
+                fctx.strokeRect(p.x, 0, 64, p.top);
+                fctx.fillRect(p.x, p.top + 150, 64, FH - p.top - 150);
+                fctx.strokeRect(p.x, p.top + 150, 64, FH - p.top - 150);
+                fctx.fillStyle = '#86EFAC';
+                fctx.fillRect(p.x + 8, 0, 10, p.top);
+                fctx.fillRect(p.x + 8, p.top + 150, 10, FH - p.top - 150);
+                fctx.fillStyle = '#16A34A';
+                fctx.fillRect(p.x - 3, p.top - 20, 70, 20);
+                fctx.strokeRect(p.x - 3, p.top - 20, 70, 20);
+                fctx.fillRect(p.x - 3, p.top + 150, 70, 20);
+                fctx.strokeRect(p.x - 3, p.top + 150, 70, 20);
+            });
+            fctx.fillStyle = '#22C55E';
+            fctx.fillRect(0, FH - 24, FW, 10);
+            fctx.fillStyle = '#92400E';
+            fctx.fillRect(0, FH - 14, FW, 14);
             var tilt = Math.max(-0.4, Math.min(0.6, fBird.v * 0.04));
+            var wing = Math.sin(fFrame * 0.6) * 0.5;
             fctx.save();
             fctx.translate(fBird.x, fBird.y);
             fctx.rotate(tilt);
@@ -1247,6 +1344,17 @@
             fctx.beginPath();
             fctx.arc(0, 0, fBird.r, 0, Math.PI * 2);
             fctx.fill();
+            fctx.fillStyle = '#FDE68A';
+            fctx.beginPath();
+            fctx.arc(-3, 6, 10, 0, Math.PI * 2);
+            fctx.fill();
+            fctx.save();
+            fctx.rotate(wing);
+            fctx.fillStyle = '#F59E0B';
+            fctx.beginPath();
+            fctx.ellipse(-6, 2, 11, 6, -0.4, 0, Math.PI * 2);
+            fctx.fill();
+            fctx.restore();
             fctx.fillStyle = '#F97316';
             fctx.beginPath();
             fctx.moveTo(fBird.r - 2, -2);
@@ -1263,24 +1371,37 @@
             fctx.arc(7, -6, 2.5, 0, Math.PI * 2);
             fctx.fill();
             fctx.restore();
+            if (fState === 'playing') {
+                fctx.font = 'bold 40px sans-serif';
+                fctx.textAlign = 'center';
+                fctx.lineWidth = 5;
+                fctx.strokeStyle = '#0F172A';
+                fctx.strokeText(String(fScore), FW / 2, 56);
+                fctx.fillStyle = '#FFFFFF';
+                fctx.fillText(String(fScore), FW / 2, 56);
+            }
             if (fState === 'ready') {
-                fctx.fillStyle = '#DBEAFE';
+                fctx.fillStyle = '#0F172A';
                 fctx.font = 'bold 22px sans-serif';
                 fctx.textAlign = 'center';
                 fctx.fillText('Tap Start to play', FW / 2, FH / 2 - 60);
             }
             if (fState === 'over') {
-                fctx.fillStyle = '#F87171';
-                fctx.font = 'bold 26px sans-serif';
+                fctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+                fctx.fillRect(0, 0, FW, FH);
+                fctx.fillStyle = '#FFFFFF';
+                fctx.font = 'bold 30px sans-serif';
                 fctx.textAlign = 'center';
-                fctx.fillText('Game Over', FW / 2, FH / 2 - 40);
+                fctx.fillText('Game Over', FW / 2, FH / 2 - 30);
+                fctx.font = 'bold 19px sans-serif';
+                fctx.fillText('Score: ' + fScore + '   Best: ' + fBest, FW / 2, FH / 2 + 6);
+                fctx.font = '16px sans-serif';
                 fctx.fillStyle = '#DBEAFE';
-                fctx.font = 'bold 18px sans-serif';
-                fctx.fillText('Score: ' + fScore + '   Best: ' + fBest, FW / 2, FH / 2 - 8);
+                fctx.fillText('Tap Start to play again', FW / 2, FH / 2 + 38);
             }
         }
         function fFlap() {
-            if (fState === 'playing') fBird.v = -9;
+            if (fState === 'playing') { fBird.v = -9; gameSound('flap'); }
         }
         function fLoop() {
             if (fState !== 'playing') { fDraw(); return; }
@@ -1297,6 +1418,7 @@
                 if (!p.scored && p.x + 64 < fBird.x - fBird.r) {
                     p.scored = true;
                     fScore += 1;
+                    gameSound('score');
                     if (flappyScoreEl) flappyScoreEl.textContent = String(fScore);
                 }
             });
@@ -1315,6 +1437,7 @@
                     try { localStorage.setItem('flappyBest', String(fBest)); } catch (e) {}
                     if (flappyBestEl) flappyBestEl.textContent = String(fBest);
                 }
+                gameSound('hit');
                 if (flappyStatus) flappyStatus.textContent = 'Game over! Tap Start to play again.';
                 fDraw();
                 return;
@@ -1327,6 +1450,7 @@
             fReset();
             fFrame = 0;
             fState = 'playing';
+            gameSound('click');
             if (flappyStatus) flappyStatus.textContent = 'Tap the game or press Space to flap.';
             fLoop();
         }
@@ -1360,6 +1484,7 @@
         var tttTurn = 'X';
         var tttMode = 'cpu';
         var tttOver = false;
+        var tttWinLine = [];
         var tttScores = { X: 0, O: 0, D: 0 };
         var TTT_LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
         function tttWinner(board) {
@@ -1373,6 +1498,8 @@
             tttCells.forEach(function (cell, i) {
                 cell.textContent = tttGrid[i];
                 cell.style.color = tttGrid[i] === 'X' ? '#10B981' : '#06B6D4';
+                cell.classList.toggle('filled', tttGrid[i] !== '');
+                cell.classList.toggle('ttt-win', tttWinLine.indexOf(i) !== -1);
             });
             if (tttScoreX) tttScoreX.textContent = String(tttScores.X);
             if (tttScoreO) tttScoreO.textContent = String(tttScores.O);
@@ -1380,12 +1507,21 @@
         }
         function tttEnd(result) {
             tttOver = true;
+            tttWinLine = [];
+            if (result !== 'D') {
+                for (var li = 0; li < TTT_LINES.length; li++) {
+                    var l = TTT_LINES[li];
+                    if (tttGrid[l[0]] === result && tttGrid[l[1]] === result && tttGrid[l[2]] === result) { tttWinLine = l; break; }
+                }
+            }
             if (result === 'D') {
                 tttScores.D += 1;
                 if (tttStatus) tttStatus.textContent = 'It is a draw. Tap New Game to play again.';
+                gameSound('draw');
             } else {
                 tttScores[result] += 1;
                 if (tttStatus) tttStatus.textContent = result + ' wins! Tap New Game to play again.';
+                gameSound('win');
             }
             tttRender();
         }
@@ -1421,6 +1557,7 @@
             if (tttOver || tttGrid[i] !== '') return;
             if (tttMode === 'cpu' && tttTurn !== 'X') return;
             tttGrid[i] = tttTurn;
+            gameSound('click');
             var result = tttWinner(tttGrid);
             if (result) { tttEnd(result); return; }
             tttTurn = tttTurn === 'X' ? 'O' : 'X';
@@ -1437,6 +1574,7 @@
             tttGrid = ['', '', '', '', '', '', '', '', ''];
             tttTurn = 'X';
             tttOver = false;
+            tttWinLine = [];
             if (tttStatus) tttStatus.textContent = 'Your turn (X).';
             tttRender();
         }

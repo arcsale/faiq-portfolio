@@ -27,8 +27,179 @@ if ($tool === null) {
     exit;
 }
 
-$page_title       = $tool['title'];
-$page_description = (string) ($tool['description'] ?? $tool['title'] . ', a free tool by Faiq Imran.');
+// SEO copy per tool: search title, meta description, how-to steps and FAQs.
+// The title gets "| Faiq Imran" appended by the header. FAQPage schema is
+// built from the same FAQs below the tool panel.
+$toolSeo = [
+    'youtube-downloader' => [
+        'title' => 'YouTube Video Downloader – Free HD Download',
+        'desc'  => 'Download YouTube videos free in HD quality. Paste the link, check the video and save it as an MP4. No watermark, no signup, works on mobile.',
+        'how'   => 'How to download a YouTube video',
+        'steps' => [
+            'Copy the link of the YouTube video you want to save.',
+            'Paste the link in the box above and tap Check Link.',
+            'Tap Download MP4 and the video saves to your phone or computer.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the YouTube downloader free?', 'a' => 'Yes, it is 100 percent free. There is no signup, no limit on how many videos you check, and no watermark on the download.'],
+            ['q' => 'What quality are the downloads?', 'a' => 'Videos download in HD quality up to 1080p when the video itself is available in HD.'],
+            ['q' => 'Do I need to install anything?', 'a' => 'No. The downloader works in your browser on any phone or computer. The video saves to your Downloads folder.'],
+        ],
+    ],
+    'facebook-downloader' => [
+        'title' => 'Facebook Video Downloader – Free HD Download',
+        'desc'  => 'Download Facebook videos free in HD. Paste the video link and save it as an MP4 file. No watermark, no signup, works on any phone.',
+        'how'   => 'How to download a Facebook video',
+        'steps' => [
+            'Copy the link of the Facebook video.',
+            'Paste it in the box above and tap Check Link.',
+            'Tap Download MP4 to save the video.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the Facebook downloader free?', 'a' => 'Yes, it is completely free with no signup and no watermark.'],
+            ['q' => 'Can I download private Facebook videos?', 'a' => 'No. Only videos that are public can be downloaded. Private videos need a login and cannot be fetched.'],
+            ['q' => 'Where does the video save?', 'a' => 'It saves to the Downloads folder on your phone or computer, and you can move it to your gallery from there.'],
+        ],
+    ],
+    'instagram-downloader' => [
+        'title' => 'Instagram Video Downloader – Free, No Watermark',
+        'desc'  => 'Download Instagram reels and videos free. Paste the link and save the video as MP4. No watermark, no login, no signup.',
+        'how'   => 'How to download an Instagram reel',
+        'steps' => [
+            'Open the reel or video in Instagram and copy its link.',
+            'Paste the link in the box above and tap Check Link.',
+            'Tap Download MP4 to save it.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the Instagram downloader free?', 'a' => 'Yes, free with no login and no watermark.'],
+            ['q' => 'Can I download reels?', 'a' => 'Yes. Paste the link of any public reel or video post and it will download as an MP4.'],
+            ['q' => 'Do I need an Instagram account?', 'a' => 'No. You only need the link of a public post.'],
+        ],
+    ],
+    'tiktok-downloader' => [
+        'title' => 'TikTok Video Downloader – Free, No Watermark',
+        'desc'  => 'Download TikTok videos free without watermark. Paste the video link and save it as an MP4. No login, no signup, works on mobile.',
+        'how'   => 'How to download a TikTok video',
+        'steps' => [
+            'Copy the link of the TikTok video from the app or browser.',
+            'Paste it in the box above and tap Check Link.',
+            'Tap Download MP4 to save the video without watermark.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the TikTok downloader free?', 'a' => 'Yes, it is free, with no login and no watermark on the saved video.'],
+            ['q' => 'Does it work with short TikTok links?', 'a' => 'Yes. Short links like vm.tiktok.com work the same as full links.'],
+            ['q' => 'Can I download private TikTok videos?', 'a' => 'No. Only public videos can be downloaded.'],
+        ],
+    ],
+    'qr-generator' => [
+        'title' => 'Free QR Code Generator – Make QR Codes Online',
+        'desc'  => 'Make a free QR code from any text or link in seconds. Choose the size and colour, then download it as a PNG. No signup needed.',
+        'how'   => 'How to make a QR code',
+        'steps' => [
+            'Type your text or link in the box above.',
+            'Pick a size and colour.',
+            'Tap Make QR Code, then download the PNG image.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the QR generator free?', 'a' => 'Yes, completely free with no signup.'],
+            ['q' => 'What can I put in a QR code?', 'a' => 'Any text, website link, phone number or message. Scan it with any phone camera to read it.'],
+            ['q' => 'Can I print the QR code?', 'a' => 'Yes. Download the PNG and print it at any size. Larger sizes stay sharp when printed.'],
+        ],
+    ],
+    'pdf-maker' => [
+        'title' => 'PDF Converter – Free Image, Word & Text to PDF',
+        'desc'  => 'Convert images, Word files and text to PDF free, or turn a PDF back into Word. Everything runs in your browser. No signup.',
+        'how'   => 'How to convert a file to PDF',
+        'steps' => [
+            'Choose what to convert: text, images, a Word file or a PDF.',
+            'Add your text or upload your file.',
+            'Tap Download and your file is ready.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the PDF converter free?', 'a' => 'Yes, free with no signup and no file limit on the page.'],
+            ['q' => 'Are my files uploaded anywhere?', 'a' => 'No. The conversion runs in your browser, so your files never leave your device.'],
+            ['q' => 'Can I turn a PDF back into Word?', 'a' => 'Yes. Use the PDF to Word option to get a Word file of the PDF text.'],
+        ],
+    ],
+    'password-generator' => [
+        'title' => 'Free Password Generator – Strong Random Passwords',
+        'desc'  => 'Generate a strong random password free. Choose the length and characters, copy it with one tap. Passwords never leave your browser.',
+        'how'   => 'How to make a strong password',
+        'steps' => [
+            'Choose the password length with the slider.',
+            'Pick which characters to include: letters, numbers and symbols.',
+            'Tap Generate New Password, then copy it.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the password generator free?', 'a' => 'Yes, free with no signup.'],
+            ['q' => 'Is my password sent to a server?', 'a' => 'No. The password is made in your browser only and is never sent or saved anywhere.'],
+            ['q' => 'What makes a strong password?', 'a' => 'A long password with a mix of upper and lower case letters, numbers and symbols. 16 characters or more is a good start.'],
+        ],
+    ],
+    'word-counter' => [
+        'title' => 'Free Word Counter – Count Words & Characters Online',
+        'desc'  => 'Count words, characters, sentences and reading time free as you type. Paste any text and see the counts instantly. No signup.',
+        'how'   => 'How to count words',
+        'steps' => [
+            'Paste or type your text in the box above.',
+            'The counts update instantly as you type.',
+            'Check words, characters, sentences and reading time.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the word counter free?', 'a' => 'Yes, free with no signup.'],
+            ['q' => 'Does it count characters without spaces?', 'a' => 'Yes. It shows characters with spaces and without spaces, plus words, sentences and reading time.'],
+            ['q' => 'Is my text saved anywhere?', 'a' => 'No. Your text stays in your browser and is never sent to a server.'],
+        ],
+    ],
+    'select-a-person' => [
+        'title' => 'Select a Person – Random Name Picker Wheel Free',
+        'desc'  => 'Pick a random person free with a spinning wheel. Add names, spin the wheel and it stops on one name. Perfect for deciding whose turn it is.',
+        'how'   => 'How to pick a person with the wheel',
+        'steps' => [
+            'Write one name on each line in the box above.',
+            'Tap Spin the Wheel and watch it spin.',
+            'The wheel stops on one name. That person is picked.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the name picker free?', 'a' => 'Yes, free with no signup.'],
+            ['q' => 'How many names can I add?', 'a' => 'Up to 12 names fit on the wheel. Add one name per line.'],
+            ['q' => 'Is the pick really random?', 'a' => 'Yes. The wheel spins to a random name every time.'],
+        ],
+    ],
+    'flappy-bird' => [
+        'title' => 'Play Flappy Bird Online Free – No Download',
+        'desc'  => 'Play Flappy Bird online free. Tap to flap through the pipes and beat your best score. No download, no signup, works on any phone.',
+        'how'   => 'How to play Flappy Bird',
+        'steps' => [
+            'Tap Start Game.',
+            'Tap the game or press Space to flap.',
+            'Fly through the pipes to score. One hit and the game is over.',
+        ],
+        'faqs' => [
+            ['q' => 'Is Flappy Bird free to play?', 'a' => 'Yes, free with no download and no signup.'],
+            ['q' => 'How do I get a high score?', 'a' => 'Tap in short bursts to stay level with the gaps. Your best score is saved on your device.'],
+            ['q' => 'Can I play on my phone?', 'a' => 'Yes. Just tap the screen to flap. It works on any phone, tablet or computer.'],
+        ],
+    ],
+    'tic-tac-toe' => [
+        'title' => 'Play Tic-Tac-Toe Online Free – Vs Computer or Friend',
+        'desc'  => 'Play Tic-Tac-Toe online free against the computer or a friend. Simple, fast and free. No download, no signup.',
+        'how'   => 'How to play Tic-Tac-Toe',
+        'steps' => [
+            'Choose Vs Computer or Vs Friend.',
+            'Tap a square to place your X.',
+            'Get three in a row to win.',
+        ],
+        'faqs' => [
+            ['q' => 'Is Tic-Tac-Toe free?', 'a' => 'Yes, free with no download and no signup.'],
+            ['q' => 'Can I play against a friend?', 'a' => 'Yes. Choose Vs Friend and take turns on the same phone.'],
+            ['q' => 'How good is the computer?', 'a' => 'The computer blocks your winning moves and takes its own wins when it can, so it is a fair challenge.'],
+        ],
+    ],
+];
+
+$page_title       = $toolSeo[$tool['slug']]['title'] ?? $tool['title'];
+$page_description = $toolSeo[$tool['slug']]['desc'] ?? (string) ($tool['description'] ?? $tool['title'] . ', a free tool by Faiq Imran.');
 if (!empty($tool['cover_path'])) {
     $page_og_image = (string) $tool['cover_path'];
 }
@@ -56,7 +227,15 @@ $toolDescription = trim((string) ($tool['description'] ?? ''));
 if ($toolDescription !== '') {
     $toolSchema['description'] = $toolDescription;
 }
-$page_schema_extra = $toolSchema;
+if (isset($toolSeo[$tool['slug']])) {
+    $faqItems = [];
+    foreach ($toolSeo[$tool['slug']]['faqs'] as $faq) {
+        $faqItems[] = ['@type' => 'Question', 'name' => $faq['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['a']]];
+    }
+    $page_schema_extra = [$toolSchema, ['@type' => 'FAQPage', 'mainEntity' => $faqItems]];
+} else {
+    $page_schema_extra = $toolSchema;
+}
 require __DIR__ . '/includes/header.php';
 
 $platforms = [
@@ -193,6 +372,7 @@ $platforms = [
                 <div class="text-center mt-3">
                     <button type="button" class="btn btn-emerald" id="flappyStart">Start Game</button>
                     <button type="button" class="btn btn-outline-emerald" id="flappyFlap">Flap</button>
+                    <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button>
                 </div>
                 <p id="flappyStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Tap Start, then tap the game or press Space to flap.</p>
 
@@ -219,7 +399,7 @@ $platforms = [
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreO">0</div><div class="stat-label">O Wins</div></div>
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreD">0</div><div class="stat-label">Draws</div></div>
                 </div>
-                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button></div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
 
             <?php elseif ($tool['slug'] === 'pdf-maker'): ?>
                 <p style="color:var(--silver);">Convert files to PDF, or a PDF back to Word, right in your browser. Four ways to use it: type text, add images, upload a Word file, or turn a PDF into a Word file. Nothing is uploaded to our server.</p>
@@ -288,6 +468,23 @@ $platforms = [
                 <p style="color:var(--silver);">This tool is not ready yet. Please check back soon.</p>
             <?php endif; ?>
         </div>
+
+        <?php if (isset($toolSeo[$tool['slug']])): ?>
+            <?php $seo = $toolSeo[$tool['slug']]; ?>
+            <section class="mt-5">
+                <h2 class="h4" style="color:var(--ice);"><?= e($seo['how']) ?></h2>
+                <ol style="color:var(--silver);">
+                    <?php foreach ($seo['steps'] as $step): ?>
+                        <li class="mb-1"><?= e($step) ?></li>
+                    <?php endforeach; ?>
+                </ol>
+                <h2 class="h4 mt-4" style="color:var(--ice);">Frequently asked questions</h2>
+                <?php foreach ($seo['faqs'] as $faq): ?>
+                    <h3 class="h6 mt-3" style="color:var(--ice);"><?= e($faq['q']) ?></h3>
+                    <p style="color:var(--silver);"><?= e($faq['a']) ?></p>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
 
         <div class="text-center mt-4">
             <a href="/tools.php" class="btn btn-outline-emerald">Back to Free Tools</a>

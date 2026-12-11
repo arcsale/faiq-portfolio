@@ -112,7 +112,13 @@ if (!empty($page_breadcrumbs) && is_array($page_breadcrumbs)) {
 }
 
 if (!empty($page_schema_extra) && is_array($page_schema_extra)) {
-    $jsonLd['@graph'][] = $page_schema_extra;
+    if (isset($page_schema_extra[0]) && is_array($page_schema_extra[0])) {
+        foreach ($page_schema_extra as $node) {
+            $jsonLd['@graph'][] = $node;
+        }
+    } else {
+        $jsonLd['@graph'][] = $page_schema_extra;
+    }
 }
 
 $jsonLdText = json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

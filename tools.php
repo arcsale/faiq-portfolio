@@ -9,8 +9,8 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$page_title       = 'Free Tools';
-$page_description = 'Free online tools by Faiq Imran: video downloaders, QR generator, PDF maker, password generator and word counter.';
+$page_title       = 'Free Online Tools & Games – Video Downloaders, QR, PDF & More';
+$page_description = '11 free online tools and games: YouTube, Facebook, Instagram and TikTok video downloaders, QR generator, PDF converter, password generator, word counter, name picker wheel, Flappy Bird and Tic-Tac-Toe. No signup.';
 $page_breadcrumbs = [
     ['name' => 'Home', 'url' => '/index.php'],
     ['name' => 'Free Tools', 'url' => '/tools.php'],
@@ -40,7 +40,7 @@ require __DIR__ . '/includes/header.php';
 <section class="py-5">
     <div class="container">
         <h1 class="section-title text-center">Free <span class="accent">Tools</span></h1>
-        <p class="text-center section-lead mb-5">Free tools for everyday tasks. No sign up needed.</p>
+        <p class="text-center section-lead mb-5">Free tools for everyday tasks. Download videos, make QR codes, convert files, count words, pick a name or play a game. No sign up needed.</p>
 
         <?php if (empty($tools)): ?>
             <p class="text-center" style="color:var(--silver);">No tools to show yet. Please check back soon.</p>

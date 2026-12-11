@@ -223,6 +223,7 @@ foreach ($downloaderSlugs as $slug) {
                 <div class="text-center mt-3">
                     <button type="button" class="btn btn-emerald" id="flappyStart">Start Game</button>
                     <button type="button" class="btn btn-outline-emerald" id="flappyFlap">Flap</button>
+                    <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button>
                 </div>
                 <p id="flappyStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Tap Start, then tap the game or press Space to flap.</p>
         </div>
@@ -254,7 +255,7 @@ foreach ($downloaderSlugs as $slug) {
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreO">0</div><div class="stat-label">O Wins</div></div>
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreD">0</div><div class="stat-label">Draws</div></div>
                 </div>
-                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button></div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
         </div>
     <?php endif; ?>
 </div>

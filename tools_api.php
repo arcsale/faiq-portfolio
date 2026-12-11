@@ -284,10 +284,11 @@ if ($action === 'download') {
     // to pick a quality and never hits a format yt-dlp cannot fetch.
     // Merged files come out as MP4 for phone compatibility.
     if ($format === 'mp4') {
-        // Best MP4 up to 720p: the file stays small enough to finish on
-        // a phone connection. Full-HD files are several times bigger and
-        // the transfer can run out of time, leaving a partial download.
-        $selector = 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4][height<=720]/bv*[height<=720]+ba/b';
+        // Best MP4 up to Full HD (1080p): the highest quality the
+        // platform serves in MP4, with the best audio merged in
+        // (ffmpeg). Files are bigger than 720p, so very long videos
+        // can take a while; the 10-minute fetch limit still applies.
+        $selector = 'bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4][height<=1080]/bv*[height<=1080]+ba/b';
     } else {
         // Pick the chosen format. If it is video-only, the best audio
         // track is merged in (ffmpeg). Combined and audio-only formats
