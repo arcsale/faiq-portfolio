@@ -1054,11 +1054,7 @@
                         html += '<p class="text-muted">By ' + escapeHtml(data.author) + '</p>';
                     }
                     if (data.formats && data.formats.length > 0) {
-                        html += '<p>Choose a quality to download:</p><div class="d-flex flex-wrap gap-2">';
-                        data.formats.forEach(function (f) {
-                            html += '<a class="btn btn-emerald btn-sm" href="/tools_api.php?action=download&platform=' + encodeURIComponent(platform) + '&url=' + encodeURIComponent(url) + '&format=' + encodeURIComponent(f.id) + '">' + escapeHtml(f.label) + '</a>';
-                        });
-                        html += '</div>';
+                        html += '<a class="btn btn-emerald" href="/tools_api.php?action=download&platform=' + encodeURIComponent(platform) + '&url=' + encodeURIComponent(url) + '&format=mp4">Download MP4</a>';
                     } else {
                         html += '<p class="text-muted">The video was found, but no direct download is available right now. The platform may be blocking downloads. You can open the video in a new tab instead.</p>';
                         html += '<a class="btn btn-outline-emerald btn-sm" target="_blank" rel="noopener" href="' + url.replace(/"/g, '') + '">Open Original Video</a> ';
@@ -1190,9 +1186,9 @@
         // The three downloaders share one form; the platform, title,
         // intro and placeholder switch with the tool that was opened.
         var DOWNLOADER_INFO = {
-            'youtube-downloader': { platform: 'youtube', title: 'YouTube Video Downloader', intro: 'Paste a YouTube video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.youtube.com/watch?v=...' },
-            'facebook-downloader': { platform: 'facebook', title: 'Facebook Video Downloader', intro: 'Paste a Facebook video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.facebook.com/...' },
-            'instagram-downloader': { platform: 'instagram', title: 'Instagram Downloader', intro: 'Paste an Instagram video link below. The tool will check the link and show the download options that are available.', placeholder: 'https://www.instagram.com/reel/...' }
+            'youtube-downloader': { platform: 'youtube', title: 'YouTube Video Downloader', intro: 'Paste a YouTube video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.youtube.com/watch?v=...' },
+            'facebook-downloader': { platform: 'facebook', title: 'Facebook Video Downloader', intro: 'Paste a Facebook video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.facebook.com/...' },
+            'instagram-downloader': { platform: 'instagram', title: 'Instagram Downloader', intro: 'Paste an Instagram video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.instagram.com/reel/...' }
         };
 
         function openToolbox(slug) {

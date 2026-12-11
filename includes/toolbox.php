@@ -36,7 +36,7 @@ foreach ($downloaderSlugs as $slug) {
     <?php if ($hasDownloader): ?>
         <div class="toolbox-panel" id="toolbox-downloader" data-tool-panel="downloader" hidden>
             <h3 id="dlTitle"><?= e($toolTitle('youtube-downloader', 'YouTube Video Downloader')) ?></h3>
-            <p id="dlIntro"><?= e($toolDesc('youtube-downloader', 'Paste a video link below. The tool will check the link and show the download options that are available.')) ?></p>
+            <p id="dlIntro"><?= e($toolDesc('youtube-downloader', 'Paste a video link below. The tool will check the link and show one Download MP4 button.')) ?></p>
             <form id="dlForm" data-platform="youtube">
                 <div class="mb-3">
                     <label class="form-label" for="dlUrl" id="dlLabel">Video link</label>

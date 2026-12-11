@@ -56,7 +56,7 @@ $platforms = [
         <div class="tool-panel">
             <?php if (isset($platforms[$tool['slug']])): ?>
                 <?php $p = $platforms[$tool['slug']]; ?>
-                <p style="color:var(--silver);">Paste a <?= e($p['label']) ?> link below. The tool will check the link and show the download options that are available.</p>
+                <p style="color:var(--silver);">Paste a <?= e($p['label']) ?> link below. The tool will check the link and show one Download MP4 button.</p>
                 <form id="dlForm" data-platform="<?= e($p['platform']) ?>">
                     <div class="mb-3">
                         <label class="form-label" for="dlUrl">Video link</label>

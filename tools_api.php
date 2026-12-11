@@ -6,11 +6,11 @@
  *   qr       GET  ?action=qr&text=...        → PNG QR code image (add &download=1 to force download)
  *   info     GET  ?action=info&platform=youtube|facebook|instagram&url=...
  *                                        → JSON: video title, thumbnail and formats, or a friendly error
- *   download GET  ?action=download&platform=...&url=...&format=...
- *                                        → downloads the video with yt-dlp and serves
- *                                          the file itself as an attachment (yt-dlp must
- *                                          be installed; ffmpeg is needed to merge
- *                                          video + audio formats)
+ *   download GET  ?action=download&platform=...&url=...&format=mp4
+ *                                        → downloads the best MP4 video with yt-dlp
+ *                                          and serves the file itself as an attachment
+ *                                          (yt-dlp must be installed; ffmpeg is needed
+ *                                          to merge video + audio formats)
  *
  * Notes:
  * - Video downloads need yt-dlp on the server. When it is missing, the
@@ -278,10 +278,18 @@ if ($action === 'download') {
         http_response_code(500);
         exit('The download could not be started. Please try again.');
     }
-    // Pick the chosen format. If it is video-only, the best audio track
-    // is merged in (ffmpeg). Combined and audio-only formats are used
-    // as they are. Merged files come out as MP4 for phone compatibility.
-    $selector = 'bv[format_id="' . $format . '"]+ba/b[format_id="' . $format . '"]';
+    // One button, one download: format=mp4 means the best MP4 video
+    // with the best audio merged in (ffmpeg), so the visitor never has
+    // to pick a quality and never hits a format yt-dlp cannot fetch.
+    // Merged files come out as MP4 for phone compatibility.
+    if ($format === 'mp4') {
+        $selector = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b';
+    } else {
+        // Pick the chosen format. If it is video-only, the best audio
+        // track is merged in (ffmpeg). Combined and audio-only formats
+        // are used as they are.
+        $selector = 'bv[format_id="' . $format . '"]+ba/b[format_id="' . $format . '"]';
+    }
     $cmd = 'timeout 600 ' . escapeshellarg($ytdlp)
         . ' --no-playlist --no-warnings --no-progress'
         . ' --max-filesize 500M'
