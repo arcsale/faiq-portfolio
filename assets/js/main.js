@@ -1335,41 +1335,80 @@
             fctx.fillRect(0, FH - 24, FW, 10);
             fctx.fillStyle = '#92400E';
             fctx.fillRect(0, FH - 14, FW, 14);
-            var tilt = Math.max(-0.4, Math.min(0.6, fBird.v * 0.04));
-            var wing = Math.sin(fFrame * 0.6) * 0.5;
+            // Bird: proper bird with oval body, tail, big flapping wing, two-part beak
+            var tilt = Math.max(-0.45, Math.min(0.7, fBird.v * 0.045));
+            var wing = Math.sin(fFrame * 0.9) * 0.5 - Math.max(0, -fBird.v) * 0.035;
             fctx.save();
             fctx.translate(fBird.x, fBird.y);
             fctx.rotate(tilt);
+            fctx.fillStyle = '#F59E0B';
+            fctx.beginPath();
+            fctx.moveTo(-14, -2);
+            fctx.lineTo(-30, -10);
+            fctx.lineTo(-28, 0);
+            fctx.closePath();
+            fctx.fill();
+            fctx.beginPath();
+            fctx.moveTo(-14, 2);
+            fctx.lineTo(-30, 8);
+            fctx.lineTo(-27, -2);
+            fctx.closePath();
+            fctx.fill();
             fctx.fillStyle = '#FACC15';
             fctx.beginPath();
-            fctx.arc(0, 0, fBird.r, 0, Math.PI * 2);
+            fctx.ellipse(0, 0, 20, 16, 0, 0, Math.PI * 2);
             fctx.fill();
             fctx.fillStyle = '#FDE68A';
             fctx.beginPath();
-            fctx.arc(-3, 6, 10, 0, Math.PI * 2);
+            fctx.ellipse(-2, 7, 12, 8, 0, 0, Math.PI * 2);
             fctx.fill();
             fctx.save();
+            fctx.translate(-4, 2);
             fctx.rotate(wing);
             fctx.fillStyle = '#F59E0B';
             fctx.beginPath();
-            fctx.ellipse(-6, 2, 11, 6, -0.4, 0, Math.PI * 2);
+            fctx.ellipse(-4, 0, 13, 8, -0.3, 0, Math.PI * 2);
             fctx.fill();
+            fctx.strokeStyle = '#D97706';
+            fctx.lineWidth = 1.5;
+            fctx.beginPath();
+            fctx.ellipse(-4, 0, 13, 8, -0.3, 0, Math.PI * 2);
+            fctx.stroke();
             fctx.restore();
+            fctx.fillStyle = '#EA580C';
+            fctx.beginPath();
+            fctx.moveTo(16, -4);
+            fctx.lineTo(30, -1);
+            fctx.lineTo(16, 3);
+            fctx.closePath();
+            fctx.fill();
             fctx.fillStyle = '#F97316';
             fctx.beginPath();
-            fctx.moveTo(fBird.r - 2, -2);
-            fctx.lineTo(fBird.r + 12, 3);
-            fctx.lineTo(fBird.r - 2, 8);
+            fctx.moveTo(16, 3);
+            fctx.lineTo(28, 5);
+            fctx.lineTo(16, 9);
             fctx.closePath();
             fctx.fill();
             fctx.fillStyle = '#FFFFFF';
             fctx.beginPath();
-            fctx.arc(5, -6, 5, 0, Math.PI * 2);
+            fctx.arc(7, -7, 6, 0, Math.PI * 2);
             fctx.fill();
             fctx.fillStyle = '#0F172A';
             fctx.beginPath();
-            fctx.arc(7, -6, 2.5, 0, Math.PI * 2);
+            fctx.arc(9, -7, 3, 0, Math.PI * 2);
             fctx.fill();
+            fctx.fillStyle = '#FFFFFF';
+            fctx.beginPath();
+            fctx.arc(10, -8, 1.2, 0, Math.PI * 2);
+            fctx.fill();
+            fctx.strokeStyle = '#F59E0B';
+            fctx.lineWidth = 2;
+            fctx.beginPath();
+            fctx.moveTo(-2, -15);
+            fctx.lineTo(-4, -20);
+            fctx.moveTo(3, -15);
+            fctx.lineTo(3, -21);
+            fctx.stroke();
             fctx.restore();
             if (fState === 'playing') {
                 fctx.font = 'bold 40px sans-serif';
@@ -1404,6 +1443,13 @@
             if (fState === 'playing') { fBird.v = -9; gameSound('flap'); }
         }
         function fLoop() {
+            if (fState === 'ready') {
+                fFrame += 1;
+                fBird.y = 260 + Math.sin(fFrame * 0.08) * 10;
+                fDraw();
+                fRaf = requestAnimationFrame(fLoop);
+                return;
+            }
             if (fState !== 'playing') { fDraw(); return; }
             fBird.v += 0.5;
             fBird.y += fBird.v;
@@ -1456,6 +1502,7 @@
         }
         fReset();
         fDraw();
+        fLoop();
         if (flappyStartBtn) flappyStartBtn.addEventListener('click', fStart);
         if (flappyFlapBtn) flappyFlapBtn.addEventListener('click', fFlap);
         flappyCanvas.addEventListener('pointerdown', function () {
