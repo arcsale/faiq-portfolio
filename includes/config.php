@@ -102,6 +102,12 @@ session_set_cookie_params([
     'samesite' => 'Lax',
 ]);
 
+// Sessions stay alive for 2 hours (default is only 24 minutes), so a
+// form filled slowly does not lose its security token before submit.
+// (A site redeploy still clears sessions — the 403 page then tells
+// the visitor plainly to reload the form and try again.)
+ini_set('session.gc_maxlifetime', '7200');
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

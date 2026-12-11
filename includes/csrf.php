@@ -36,6 +36,12 @@ function csrf_field(): string
  * Validate the submitted CSRF token.
  * Dies with a 403 page when the token is missing or invalid.
  *
+ * The page is written in plain words with a link back to the form:
+ * a bare "403 — Forbidden" tells a visitor nothing, and the usual
+ * cause is harmless — the page was loaded a while ago (or the site
+ * redeployed) so the session holding the token is gone. Opening
+ * the form again gives it a fresh token.
+ *
  * @return void
  */
 function csrf_check(): void
@@ -45,10 +51,22 @@ function csrf_check(): void
 
     if ($expected === '' || !hash_equals($expected, (string) $submitted)) {
         http_response_code(403);
+        $back    = '/index.php';
+        $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+        if ($referer !== '') {
+            $parts = parse_url($referer);
+            $host  = (string) ($_SERVER['HTTP_HOST'] ?? '');
+            if (!empty($parts['host']) && $parts['host'] === $host && !empty($parts['path'])) {
+                $back = $parts['path'] . (isset($parts['query']) ? '?' . $parts['query'] : '');
+            }
+        }
         echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-            . '<title>403 — Forbidden</title></head><body>'
-            . '<h1>403 — Forbidden</h1>'
-            . '<p>Security check failed. Please go back and try again.</p>'
+            . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+            . '<title>Please reload and try again</title>'
+            . '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:10vh auto;padding:0 20px;color:#0F172A;line-height:1.6}h1{font-size:22px}a{display:inline-block;margin-top:16px;padding:10px 18px;background:#10B981;color:#fff;text-decoration:none;border-radius:8px}</style></head><body>'
+            . '<h1>Please reload the page and try again</h1>'
+            . '<p>Your form could not be sent because the page was loaded a while ago, or the site was updated while you were filling it in. Nothing is broken — just open the form again and send your message.</p>'
+            . '<a href="' . htmlspecialchars($back, ENT_QUOTES, 'UTF-8') . '">Back to the form</a>'
             . '</body></html>';
         exit;
     }
