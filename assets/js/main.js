@@ -385,12 +385,12 @@
                 reply: "The Word Counter counts words, characters, sentences and paragraphs, and shows the reading time. Try it on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
-                keys: ["download", "downloader", "youtube", "facebook", "instagram", "video"],
-                reply: "The video downloaders check a YouTube, Facebook or Instagram link and download the video as a file you can save. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
+                keys: ["download", "downloader", "youtube", "facebook", "instagram", "tiktok", "video"],
+                reply: "The video downloaders check a YouTube, Facebook, Instagram or TikTok link and download the video as a file you can save. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["tool", "tools", "free tool", "free tools"],
-                reply: "Faiq offers 7 free tools on this website: YouTube downloader, Facebook downloader, Instagram downloader, QR generator, PDF Converter, Password generator, and Word counter. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
+                reply: "Faiq offers 9 free tools on this website: YouTube downloader, Facebook downloader, Instagram downloader, TikTok downloader, QR generator, PDF Converter, Password generator, Word counter, and Select a Person. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["cv", "resume"],
@@ -1015,7 +1015,7 @@
         });
     }
 
-    // ---- Video downloaders (YouTube / Facebook / Instagram) ----
+    // ---- Video downloaders (YouTube / Facebook / Instagram / TikTok) ----
     var dlForm = document.getElementById('dlForm');
     if (dlForm) {
         var dlUrl = document.getElementById('dlUrl');
@@ -1066,6 +1066,42 @@
                     dlSubmit.disabled = false;
                     dlStatus.textContent = 'Something went wrong. Please check your connection and try again.';
                 });
+        });
+    }
+    // ---- Select a Person: pick one name at random ----
+    var pickForm = document.getElementById('pickForm');
+    if (pickForm) {
+        var pickNames = document.getElementById('pickNames');
+        var pickStatus = document.getElementById('pickStatus');
+        var pickResult = document.getElementById('pickResult');
+        var pickName = document.getElementById('pickName');
+        var pickClear = document.getElementById('pickClear');
+        pickForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var names = (pickNames ? pickNames.value : '').split('\n').map(function (n) { return n.trim(); }).filter(function (n) { return n !== ''; });
+            if (names.length < 2) {
+                if (pickStatus) pickStatus.textContent = 'Please add at least two names, one per line.';
+                if (pickResult) pickResult.hidden = true;
+                return;
+            }
+            if (pickStatus) pickStatus.textContent = '';
+            var winner = names[Math.floor(Math.random() * names.length)];
+            if (pickResult) pickResult.hidden = false;
+            if (!pickName) return;
+            var ticks = 0;
+            var timer = setInterval(function () {
+                pickName.textContent = names[Math.floor(Math.random() * names.length)];
+                ticks += 1;
+                if (ticks >= 12) {
+                    clearInterval(timer);
+                    pickName.textContent = winner;
+                }
+            }, 70);
+        });
+        if (pickClear) pickClear.addEventListener('click', function () {
+            if (pickNames) pickNames.value = '';
+            if (pickStatus) pickStatus.textContent = '';
+            if (pickResult) pickResult.hidden = true;
         });
     }
 
@@ -1183,12 +1219,13 @@
         var toolboxDlIntro = document.getElementById('dlIntro');
         var toolboxDlUrl = document.getElementById('dlUrl');
 
-        // The three downloaders share one form; the platform, title,
+        // The four downloaders share one form; the platform, title,
         // intro and placeholder switch with the tool that was opened.
         var DOWNLOADER_INFO = {
             'youtube-downloader': { platform: 'youtube', title: 'YouTube Video Downloader', intro: 'Paste a YouTube video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.youtube.com/watch?v=...' },
             'facebook-downloader': { platform: 'facebook', title: 'Facebook Video Downloader', intro: 'Paste a Facebook video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.facebook.com/...' },
-            'instagram-downloader': { platform: 'instagram', title: 'Instagram Downloader', intro: 'Paste an Instagram video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.instagram.com/reel/...' }
+            'instagram-downloader': { platform: 'instagram', title: 'Instagram Downloader', intro: 'Paste an Instagram video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.instagram.com/reel/...' },
+            'tiktok-downloader': { platform: 'tiktok', title: 'TikTok Video Downloader', intro: 'Paste a TikTok video link below. The tool will check the link and show one Download MP4 button.', placeholder: 'https://www.tiktok.com/@username/video/...' }
         };
 
         function openToolbox(slug) {

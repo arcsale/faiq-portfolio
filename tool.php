@@ -63,6 +63,7 @@ $platforms = [
     'youtube-downloader'   => ['platform' => 'youtube', 'label' => 'YouTube video', 'placeholder' => 'https://www.youtube.com/watch?v=...'],
     'facebook-downloader'  => ['platform' => 'facebook', 'label' => 'Facebook video', 'placeholder' => 'https://www.facebook.com/...'],
     'instagram-downloader' => ['platform' => 'instagram', 'label' => 'Instagram video', 'placeholder' => 'https://www.instagram.com/reel/...'],
+    'tiktok-downloader'    => ['platform' => 'tiktok', 'label' => 'TikTok video', 'placeholder' => 'https://www.tiktok.com/@username/video/...'],
 ];
 ?>
 
@@ -158,6 +159,23 @@ $platforms = [
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcNoSpaces">0</div><div class="stat-label">No spaces</div></div></div>
                     <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcReading">Less than 1 min</div><div class="stat-label">Reading time</div></div></div>
                 </div>
+
+            <?php elseif ($tool['slug'] === 'select-a-person'): ?>
+                <p style="color:var(--silver);">Write one name on each line, then tap Pick a Person. The tool chooses one at random — perfect for deciding whose turn it is.</p>
+                <form id="pickForm">
+                    <div class="mb-3">
+                        <label class="form-label" for="pickNames">Names (one per line)</label>
+                        <textarea class="form-control" id="pickNames" rows="8" placeholder="Ahmed&#10;Sara&#10;Bilal&#10;Fatima"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-emerald" id="pickSubmit">Pick a Person</button>
+                    <button type="button" class="btn btn-outline-emerald" id="pickClear">Clear</button>
+                    <p id="pickStatus" class="mt-3 mb-0" style="color:var(--silver);" role="status"></p>
+                </form>
+                <div id="pickResult" class="mt-4 text-center" hidden>
+                    <p class="mb-1" style="color:var(--silver);">Selected person</p>
+                    <div id="pickName" class="section-title" style="font-size:2.2rem;"></div>
+                </div>
+                <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Tip: add at least two names. The pick is random every time.</p>
 
             <?php elseif ($tool['slug'] === 'pdf-maker'): ?>
                 <p style="color:var(--silver);">Convert files to PDF, or a PDF back to Word, right in your browser. Four ways to use it: type text, add images, upload a Word file, or turn a PDF into a Word file. Nothing is uploaded to our server.</p>

@@ -4,7 +4,7 @@
  *
  * Actions:
  *   qr       GET  ?action=qr&text=...        → PNG QR code image (add &download=1 to force download)
- *   info     GET  ?action=info&platform=youtube|facebook|instagram&url=...
+ *   info     GET  ?action=info&platform=youtube|facebook|instagram|tiktok&url=...
  *                                        → JSON: video title, thumbnail and formats, or a friendly error
  *   download GET  ?action=download&platform=...&url=...&format=mp4
  *                                        → downloads the best MP4 video with yt-dlp
@@ -43,6 +43,7 @@ function platform_hosts(string $platform): array
         'youtube'   => ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtu.be'],
         'facebook'  => ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.watch', 'www.fb.watch'],
         'instagram' => ['instagram.com', 'www.instagram.com'],
+        'tiktok'    => ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com', 'vt.tiktok.com'],
         default     => [],
     };
 }

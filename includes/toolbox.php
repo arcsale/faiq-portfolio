@@ -23,7 +23,7 @@ $toolTitle = static function (string $slug, string $fallback) use ($toolBySlug):
 $toolDesc = static function (string $slug, string $fallback) use ($toolBySlug): string {
     return (string) ($toolBySlug[$slug]['description'] ?? $fallback);
 };
-$downloaderSlugs = ['youtube-downloader', 'facebook-downloader', 'instagram-downloader'];
+$downloaderSlugs = ['youtube-downloader', 'facebook-downloader', 'instagram-downloader', 'tiktok-downloader'];
 $hasDownloader = false;
 foreach ($downloaderSlugs as $slug) {
     if (isset($toolBySlug[$slug])) {
@@ -182,6 +182,26 @@ foreach ($downloaderSlugs as $slug) {
                 <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcSentences">0</div><div class="stat-label">Sentences</div></div></div>
                 <div class="col-6 col-md-4"><div class="stat-card"><div class="stat-num" id="wcReading">Less than 1 min</div><div class="stat-label">Reading time</div></div></div>
             </div>
+        </div>
+    <?php endif; ?>
+    <?php if (isset($toolBySlug['select-a-person'])): ?>
+        <div class="toolbox-panel" id="toolbox-select-a-person" data-tool-panel="select-a-person" hidden>
+            <h3><?= e($toolTitle('select-a-person', 'Select a Person')) ?></h3>
+            <p><?= e($toolDesc('select-a-person', 'Write one name on each line, then tap Pick a Person.')) ?></p>
+            <form id="pickForm">
+                <div class="mb-3">
+                    <label class="form-label" for="pickNames">Names (one per line)</label>
+                    <textarea class="form-control" id="pickNames" rows="8" placeholder="Ahmed&#10;Sara&#10;Bilal&#10;Fatima"></textarea>
+                </div>
+                <button type="submit" class="btn btn-emerald" id="pickSubmit">Pick a Person</button>
+                <button type="button" class="btn btn-outline-emerald" id="pickClear">Clear</button>
+                <p id="pickStatus" class="mt-3 mb-0" style="color:var(--silver);" role="status"></p>
+            </form>
+            <div id="pickResult" class="mt-4 text-center" hidden>
+                <p class="mb-1" style="color:var(--silver);">Selected person</p>
+                <div id="pickName" class="section-title" style="font-size:2.2rem;"></div>
+            </div>
+            <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Tip: add at least two names. The pick is random every time.</p>
         </div>
     <?php endif; ?>
 </div>

@@ -298,7 +298,9 @@ INSERT INTO tools (title, slug, cover_path, ribbon_text, ribbon_color, descripti
     ('QR Code Generator', 'qr-generator', 'assets/img/tools/tool-qr.webp', '100% Free', '#10B981', 'Make a QR code from any text or link and download it as a PNG image.', 4, 1),
     ('PDF Converter', 'pdf-maker', 'assets/img/tools/tool-pdf.webp', '100% Free', '#10B981', 'Turn your text or images into a clean PDF file in seconds.', 5, 1),
     ('Password Generator', 'password-generator', 'assets/img/tools/tool-password.webp', '100% Free', '#10B981', 'Make a strong random password with the length and characters you choose.', 6, 1),
-    ('Word Counter', 'word-counter', 'assets/img/tools/tool-word.webp', '100% Free', '#10B981', 'Count words, characters, sentences and reading time as you type.', 7, 1)
+    ('Word Counter', 'word-counter', 'assets/img/tools/tool-word.webp', '100% Free', '#10B981', 'Count words, characters, sentences and reading time as you type.', 7, 1),
+    ('TikTok Video Downloader', 'tiktok-downloader', 'assets/img/tools/tool-tiktok.webp', '100% Free', '#10B981', 'Paste a TikTok video link and download it.', 8, 1),
+    ('Select a Person', 'select-a-person', 'assets/img/tools/tool-picker.webp', '100% Free', '#10B981', 'Add names and let the tool pick one at random, perfect for deciding whose turn it is.', 9, 1)
 ON DUPLICATE KEY UPDATE title = VALUES(title);
 
 -- ============================================================
