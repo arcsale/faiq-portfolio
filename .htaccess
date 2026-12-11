@@ -2,12 +2,16 @@
 
 Options -Indexes
 
-# Dynamic sitemap and robots files (built from SITE_URL, no hardcoded domain).
+# Dynamic sitemap, robots and llms files (built from SITE_URL, no hardcoded domain).
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^robots\.txt$ robots.php [L]
+    RewriteRule ^llms\.txt$ llms.php [L]
 </IfModule>
+
+# Missing pages show the branded 404 page.
+ErrorDocument 404 /404.php
 
 # Force HTTPS (honours the proxy header used by Railway/Cloudflare).
 <IfModule mod_rewrite.c>

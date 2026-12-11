@@ -36,6 +36,20 @@ $page_breadcrumbs = [
     ['name' => 'Projects', 'url' => '/projects.php'],
     ['name' => $project['title'], 'url' => '/project.php?slug=' . $project['slug']],
 ];
+
+// CreativeWork schema for this project.
+$projectSchema = [
+    '@type'      => 'CreativeWork',
+    'name'       => $project['title'],
+    'url'        => SITE_URL . '/project.php?slug=' . $project['slug'],
+    'author'     => ['@id' => SITE_URL . '/#faiq-imran'],
+    'inLanguage' => 'en',
+];
+$projectDescription = trim((string) ($project['short_description'] ?? ''));
+if ($projectDescription !== '') {
+    $projectSchema['description'] = $projectDescription;
+}
+$page_schema_extra = $projectSchema;
 require __DIR__ . '/includes/header.php';
 
 $images = get_project_images((int) $project['id']);

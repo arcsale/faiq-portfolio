@@ -37,6 +37,26 @@ $page_breadcrumbs = [
     ['name' => 'Free Tools', 'url' => '/tools.php'],
     ['name' => $tool['title'], 'url' => '/tool.php?slug=' . $tool['slug']],
 ];
+
+// WebApplication schema: every tool is free, so the offer price is 0.
+$toolSchema = [
+    '@type'               => 'WebApplication',
+    'name'                => $tool['title'],
+    'url'                 => SITE_URL . '/tool.php?slug=' . $tool['slug'],
+    'author'              => ['@id' => SITE_URL . '/#faiq-imran'],
+    'applicationCategory' => 'UtilitiesApplication',
+    'operatingSystem'     => 'Any',
+    'offers'              => [
+        '@type'         => 'Offer',
+        'price'         => 0,
+        'priceCurrency' => 'USD',
+    ],
+];
+$toolDescription = trim((string) ($tool['description'] ?? ''));
+if ($toolDescription !== '') {
+    $toolSchema['description'] = $toolDescription;
+}
+$page_schema_extra = $toolSchema;
 require __DIR__ . '/includes/header.php';
 
 $platforms = [

@@ -17,17 +17,32 @@ $page_breadcrumbs = [
 ];
 
 // ItemList schema for search engines, built from the same services.
+// Each item is a Service object with its provider and area served.
 // Each service links to the contact form, the same destination as
 // the "Get This Service" button on its card.
 $services = get_services();
 $serviceItems = [];
 $pos = 1;
 foreach ($services as $service) {
+    $serviceObj = [
+        '@type'      => 'Service',
+        'name'       => (string) $service['title'],
+        'provider'   => ['@id' => SITE_URL . '/#faiq-imran'],
+        'areaServed' => [
+            ['@type' => 'City', 'name' => 'Jhang'],
+            ['@type' => 'State', 'name' => 'Punjab'],
+            ['@type' => 'Country', 'name' => 'Pakistan'],
+        ],
+        'url' => SITE_URL . '/contact.php?service=' . urlencode((string) $service['title']),
+    ];
+    $serviceDescription = trim((string) ($service['description'] ?? ''));
+    if ($serviceDescription !== '') {
+        $serviceObj['description'] = $serviceDescription;
+    }
     $serviceItems[] = [
         '@type'    => 'ListItem',
         'position' => $pos++,
-        'name'     => (string) $service['title'],
-        'url'      => SITE_URL . '/contact.php?service=' . urlencode((string) $service['title']),
+        'item'     => $serviceObj,
     ];
 }
 if (!empty($serviceItems)) {
