@@ -146,20 +146,6 @@ $totalSlides = 1 + count($bgBanners);
     <?php endif; ?>
 </div>
 
-<!-- Welcome section -->
-<section class="py-5">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-lg-8 text-center reveal">
-                <h2 class="section-title"><?= e($welcomeHeading) ?></h2>
-                <?php if ($welcomeText !== ''): ?>
-                    <p class="lead mt-3" style="color:var(--silver);"><?= e($welcomeText) ?></p>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- About section -->
 <section class="py-5 section-light" id="about">
     <div class="container">
