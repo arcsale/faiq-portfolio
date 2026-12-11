@@ -173,6 +173,15 @@ if ($action === 'info') {
                 if (empty($f['format_id']) || empty($f['ext'])) {
                     continue;
                 }
+                $id = (string) $f['format_id'];
+                // Skip formats yt-dlp cannot download with the
+                // video+audio selector: YouTube's SABR default
+                // formats (233/234) and storyboard thumbnails
+                // (sb*). Listing them only offers the visitor a
+                // download that fails with a 502.
+                if ($id === '233' || $id === '234' || str_starts_with($id, 'sb')) {
+                    continue;
+                }
                 $label = ($f['format_note'] ?? $f['ext'] ?? '') . ' ' . ($f['ext'] ?? '');
                 $label = trim($label);
                 if (($f['height'] ?? 0) > 0) {

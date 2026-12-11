@@ -865,6 +865,25 @@ body.drawer-open {
     color: #475569;
 }
 
+/* Kicker above a section heading + the short emerald rule under it
+   (preview Contact design: "Let us talk" + 84px gradient rule). */
+.section-kicker {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--emerald);
+    font-size: 1.15rem;
+    letter-spacing: .5px;
+    margin: 0 0 4px;
+}
+
+.section-rule {
+    width: 84px;
+    height: 3px;
+    margin: 0 auto 16px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--emerald), var(--mint));
+}
+
 .reveal {
     opacity: 0;
     transform: translateY(18px);
