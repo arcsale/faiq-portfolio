@@ -14,7 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql gd \
-    && a2enmod rewrite \
+    && a2enmod rewrite headers expires \
     && rm -rf /var/lib/apt/lists/*
 
 # yt-dlp for the video downloaders (YouTube / Facebook / Instagram).
