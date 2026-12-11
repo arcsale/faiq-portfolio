@@ -283,7 +283,10 @@ if ($action === 'download') {
     // to pick a quality and never hits a format yt-dlp cannot fetch.
     // Merged files come out as MP4 for phone compatibility.
     if ($format === 'mp4') {
-        $selector = 'bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b';
+        // Best MP4 up to 720p: the file stays small enough to finish on
+        // a phone connection. Full-HD files are several times bigger and
+        // the transfer can run out of time, leaving a partial download.
+        $selector = 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4][height<=720]/bv*[height<=720]+ba/b';
     } else {
         // Pick the chosen format. If it is video-only, the best audio
         // track is merged in (ffmpeg). Combined and audio-only formats
@@ -341,8 +344,23 @@ if ($action === 'download') {
     header('Content-Disposition: attachment; filename="' . $name . '"');
     header('Content-Length: ' . (string) $size);
     header('Cache-Control: no-store');
-    if (ob_get_level() > 0) { ob_end_clean(); }
-    readfile($file);
+    // The 10-minute limit set above covers fetching the video. Serving
+    // the file to a slow phone connection needs its own budget, or PHP
+    // stops mid-file and the phone gets a partial download. Stream the
+    // file in chunks with no time limit so it always finishes.
+    set_time_limit(0);
+    ignore_user_abort(true);
+    while (ob_get_level() > 0) { ob_end_clean(); }
+    $handle = fopen($file, 'rb');
+    if ($handle === false) {
+        readfile($file);
+    } else {
+        while (!feof($handle)) {
+            echo fread($handle, 8 * 1024 * 1024);
+            flush();
+        }
+        fclose($handle);
+    }
     @unlink($file);
     @unlink($tmpDir . '/err.log');
     @rmdir($tmpDir);
