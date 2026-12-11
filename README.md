@@ -3,6 +3,8 @@
 A personal portfolio website for **Faiq Imran, Full Stack Developer at Arcignite Solutions**.
 Built with plain PHP 8.1+ and MySQL/MariaDB, the same stack as the Jhang Elite Club site.
 
+**Live site:** https://faiq-portfolio-production.up.railway.app/
+
 ## What is inside
 
 - **Public pages:** Home (welcome screen + sliding hero banners), About, Projects, Services, Free Tools, Contact.
