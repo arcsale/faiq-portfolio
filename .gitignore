@@ -1,0 +1,4 @@
+*.bak
+*/media-generation-*
+media-generation-*
+vendor/phpqrcode/cache/

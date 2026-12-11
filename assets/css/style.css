@@ -1,0 +1,2248 @@
+/**
+ * Faiq Imran Portfolio — Theme stylesheet.
+ *
+ * Theme: Midnight #0F172A + Ice Blue #DBEAFE, Emerald #10B981 hover.
+ * Fonts: Book Antiqua headings, Bell MT display text, Poppins body.
+ * Mobile first. Tap targets are at least 44px. No horizontal scroll.
+ */
+
+:root {
+    --midnight: #0F172A;
+    --charcoal: #1E293B;
+    --ice: #DBEAFE;
+    --emerald: #10B981;
+    --mint: #6EE7B7;
+    --silver: #94A3B8;
+    --cloud: #F8FAFC;
+    --slate: #0F172A;
+    --font-head: "Book Antiqua", "Palatino Linotype", Palatino, Georgia, serif;
+    --font-display: "Bell MT", "Book Antiqua", Georgia, serif;
+    --font-body: "Poppins", "Segoe UI", Arial, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Anchor links (#about, #skills, ...) stop 80px below the
+       viewport top so the fixed navbar never covers a section
+       heading when a nav link is clicked. */
+    scroll-padding-top: 80px;
+    overflow-x: clip;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--midnight);
+    color: var(--ice);
+    overflow-x: clip;
+    line-height: 1.65;
+}
+
+h1, h2, h3, h4, h5, .section-title, .brand-text {
+    font-family: var(--font-head);
+}
+
+a {
+    color: var(--mint);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--emerald);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---------- Buttons ---------- */
+.btn-emerald {
+    background: var(--emerald);
+    border: 1px solid var(--emerald);
+    color: #fff;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 22px;
+    min-height: 44px;
+    transition: all .25s ease;
+}
+
+.btn-emerald:hover, .btn-emerald:focus {
+    background: #0EA371;
+    border-color: #0EA371;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, .35);
+}
+
+.btn-outline-emerald {
+    background: transparent;
+    border: 1px solid var(--emerald);
+    color: var(--emerald);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 22px;
+    min-height: 44px;
+    transition: all .25s ease;
+}
+
+.btn-outline-emerald:hover, .btn-outline-emerald:focus {
+    background: var(--emerald);
+    border-color: var(--emerald);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.btn-outline-ice {
+    background: transparent;
+    border: 1px solid var(--ice);
+    color: var(--ice);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 22px;
+    min-height: 44px;
+    transition: all .25s ease;
+}
+
+.btn-outline-ice:hover, .btn-outline-ice:focus {
+    background: var(--ice);
+    border-color: var(--ice);
+    color: var(--midnight);
+    transform: translateY(-2px);
+}
+
+.btn-midnight {
+    background: var(--midnight);
+    border: 1px solid var(--midnight);
+    color: var(--ice);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 22px;
+    min-height: 44px;
+    transition: all .25s ease;
+}
+
+.btn-midnight:hover, .btn-midnight:focus {
+    background: var(--charcoal);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .25);
+}
+
+/* ---------- Navbar ---------- */
+.fp-navbar {
+    background: linear-gradient(180deg, rgba(15, 23, 42, .94), rgba(15, 23, 42, .86));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(16, 185, 129, .35);
+    box-shadow: 0 2px 18px rgba(0, 0, 0, .35);
+    min-height: 66px;
+    transition: box-shadow .25s ease, background .25s ease;
+}
+
+.fp-navbar.shrink {
+    background: linear-gradient(180deg, rgba(15, 23, 42, .97), rgba(15, 23, 42, .92));
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .5);
+}
+
+.fp-navbar .navbar-brand {
+    gap: 10px;
+}
+
+.logo-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--emerald);
+    background: var(--midnight);
+    flex: 0 0 auto;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, .12), 0 0 16px rgba(16, 185, 129, .35);
+    transition: box-shadow .25s ease;
+}
+
+.navbar-brand:hover .logo-circle {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, .25), 0 0 24px rgba(16, 185, 129, .55);
+}
+
+.logo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.logo-circle-sm {
+    width: 36px;
+    height: 36px;
+}
+
+.brand-text {
+    color: var(--ice);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    white-space: nowrap;
+}
+
+.brand-emerald {
+    color: var(--emerald);
+}
+
+.fp-navbar .nav-link {
+    color: var(--ice);
+    font-weight: 500;
+    padding: 10px 13px !important;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+    position: relative;
+    transition: color .2s ease, background .2s ease;
+}
+
+.fp-navbar .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    bottom: 6px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--emerald);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .25s ease;
+}
+
+.fp-navbar .nav-link:hover {
+    color: var(--mint);
+}
+
+.fp-navbar .nav-link:hover::after,
+.fp-navbar .nav-link.active::after {
+    transform: scaleX(1);
+}
+
+.fp-navbar .nav-link.active {
+    color: var(--emerald);
+}
+
+.fp-navbar .btn-emerald {
+    background: linear-gradient(135deg, #10B981, #059669);
+    border-color: transparent;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, .35);
+}
+
+.fp-navbar .btn-emerald:hover,
+.fp-navbar .btn-emerald:focus {
+    background: linear-gradient(135deg, #34D399, #10B981);
+    border-color: transparent;
+    box-shadow: 0 10px 24px rgba(16, 185, 129, .5);
+}
+
+.fp-navbar .navbar-toggler {
+    border-color: rgba(219, 234, 254, .4);
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.fp-main {
+    padding-top: 66px;
+}
+
+/* ---------- Mobile drawer ---------- */
+.fp-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, .65);
+    z-index: 1040;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.fp-drawer-backdrop.open {
+    opacity: 1;
+}
+
+.fp-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(320px, 86vw);
+    background: var(--midnight);
+    border-left: 1px solid rgba(16, 185, 129, .3);
+    z-index: 1050;
+    transform: translateX(105%);
+    transition: transform .3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.fp-drawer.open {
+    transform: translateX(0);
+}
+
+.fp-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(219, 234, 254, .12);
+}
+
+.fp-drawer-title {
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ice);
+}
+
+.fp-drawer-close {
+    background: none;
+    border: none;
+    color: var(--ice);
+    font-size: 2rem;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.fp-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px 24px;
+    gap: 2px;
+}
+
+.fp-drawer-nav a {
+    color: var(--ice);
+    font-size: 1.05rem;
+    font-weight: 500;
+    padding: 12px 8px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+}
+
+.fp-drawer-nav a:hover, .fp-drawer-nav a.active {
+    color: var(--emerald);
+    background: rgba(16, 185, 129, .08);
+}
+
+body.drawer-open {
+    overflow: hidden;
+}
+
+/* ---------- Welcome screen ---------- */
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: radial-gradient(ellipse at center, #16233d 0%, var(--midnight) 70%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    transition: opacity .6s ease, visibility .6s ease;
+    /* Safety net: if JavaScript fails, the screen still fades away. */
+    animation: welcome-fallback 0.6s ease 2.6s forwards;
+}
+
+@keyframes welcome-fallback {
+    to { opacity: 0; visibility: hidden; }
+}
+
+.welcome-screen.gone {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    animation: none;
+}
+
+.welcome-logo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--emerald);
+    box-shadow: 0 0 40px rgba(16, 185, 129, .45);
+    animation: welcome-logo-in 0.9s ease both;
+}
+
+.welcome-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@keyframes welcome-logo-in {
+    from { opacity: 0; transform: scale(.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.welcome-name {
+    font-family: var(--font-head);
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    font-weight: 700;
+    color: var(--ice);
+    margin: 22px 0 4px;
+    animation: welcome-logo-in 0.9s ease .15s both;
+}
+
+.welcome-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 4vw, 1.4rem);
+    color: var(--mint);
+    margin: 0 0 26px;
+    animation: welcome-logo-in 0.9s ease .3s both;
+}
+
+.welcome-line {
+    width: 180px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+    animation: welcome-line 2s ease infinite;
+}
+
+@keyframes welcome-line {
+    0%, 100% { opacity: .5; transform: scaleX(.8); }
+    50% { opacity: 1; transform: scaleX(1); }
+}
+
+/* ---------- Hero slider ---------- */
+.hero-slider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--midnight);
+    overflow: hidden;
+    /* Exactly 16:9, the same aspect as the banner images, at 100%
+       width, so the banner fills the hero edge to edge with no
+       crop, no empty margins on any side and no overflow. The
+       overlay is centred inside it. The CTA buttons live in a bar
+       below the banner, never overlapping it. On tablet/phone
+       widths the 16:9 box is dropped (see below): the overlay
+       content is taller than a 16:9 strip there, so the hero
+       height follows the content instead. */
+    aspect-ratio: 16 / 9;
+    min-height: 480px;
+}
+
+/* Background layers: the logo slide and the banner images. They
+   crossfade (opacity) while the overlay on top never moves. Every
+   slide stays absolutely positioned, so the overlay in normal flow
+   sets the section height and nothing is ever clipped at the
+   bottom. */
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .9s ease, visibility 0s linear .9s;
+}
+
+.hero-slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 1;
+    transition: opacity .9s ease, visibility 0s;
+}
+
+/* Slide 1: the logo slide. Midnight navy with a soft emerald
+   glow, warm string lights across the top, glowing bokeh orbs,
+   and three small framed gallery pictures of Faiq at the sides,
+   so the welcome slide feels full instead of bare. The logo,
+   welcome text and buttons live in the fixed overlay above this
+   and are not changed. All of this decoration is scoped to this
+   slide only: the banner slides are untouched. */
+.hero-slide-logo {
+    background:
+        radial-gradient(ellipse at center, rgba(16, 185, 129, .20) 0%, rgba(16, 185, 129, .05) 45%, transparent 70%),
+        var(--midnight);
+}
+
+/* Glowing bokeh orbs scattered over the slide, behind the frames. */
+.hero-slide-logo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle 90px at 10% 80%, rgba(16, 185, 129, .20), transparent 70%),
+        radial-gradient(circle 60px at 90% 28%, rgba(251, 191, 36, .16), transparent 70%),
+        radial-gradient(circle 110px at 88% 85%, rgba(16, 185, 129, .13), transparent 70%),
+        radial-gradient(circle 50px at 28% 12%, rgba(219, 234, 254, .10), transparent 70%),
+        radial-gradient(circle 70px at 62% 90%, rgba(251, 191, 36, .10), transparent 70%),
+        radial-gradient(circle 130px at 45% 55%, rgba(16, 185, 129, .07), transparent 70%);
+}
+
+/* Warm string lights: two gently sagging wires with glowing amber
+   bulbs (a few emerald ones for the theme), spanning the top. */
+.hero-slide-logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='260'%20viewBox='0%200%201600%20260'%3E%3Cpath%20d='M0,40%20Q800,150%201600,40'%20fill='none'%20stroke='rgba(219,234,254,0.35)'%20stroke-width='2'/%3E%3Cpath%20d='M0,120%20Q800,220%201600,120'%20fill='none'%20stroke='rgba(219,234,254,0.30)'%20stroke-width='2'/%3E%3Ccircle%20cx='160'%20cy='60'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='160'%20cy='60'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='320'%20cy='75'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='320'%20cy='75'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='480'%20cy='86'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='480'%20cy='86'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='640'%20cy='93'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='640'%20cy='93'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='800'%20cy='95'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='800'%20cy='95'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='960'%20cy='93'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='960'%20cy='93'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='1120'%20cy='86'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1120'%20cy='86'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1280'%20cy='75'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1280'%20cy='75'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1440'%20cy='60'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1440'%20cy='60'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='240'%20cy='146'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='240'%20cy='146'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='480'%20cy='162'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='480'%20cy='162'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='720'%20cy='170'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='720'%20cy='170'%20r='6'%20fill='%2334D399'/%3E%3Ccircle%20cx='960'%20cy='168'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='960'%20cy='168'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1200'%20cy='158'%20r='15'%20fill='%23FBBF24'%20opacity='0.22'/%3E%3Ccircle%20cx='1200'%20cy='158'%20r='6'%20fill='%23FBBF24'/%3E%3Ccircle%20cx='1440'%20cy='138'%20r='15'%20fill='%2334D399'%20opacity='0.22'/%3E%3Ccircle%20cx='1440'%20cy='138'%20r='6'%20fill='%2334D399'/%3E%3C/svg%3E");
+    background-size: 100% auto;
+    background-position: top center;
+    background-repeat: no-repeat;
+}
+
+/* Framed gallery pictures: gold frame, white mat, a small gold
+   pin at the top, slight tilt, soft glow. Shown only on wide
+   screens, where there is room at the sides of the centred
+   overlay; hidden below 1200px so they never crowd the text. */
+.hero-gallery-frame {
+    position: absolute;
+    z-index: 1;
+    display: none;
+    margin: 0;
+    padding: 6px;
+    background: #F8FAFC;
+    border: 3px solid #C9A227;
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .55), 0 0 24px rgba(16, 185, 129, .25);
+}
+
+.hero-gallery-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-gallery-frame::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -7px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FBBF24;
+    border: 2px solid #92400E;
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(251, 191, 36, .9);
+}
+
+@media (min-width: 1200px) {
+    .hero-gallery-frame {
+        display: block;
+    }
+
+    .hero-gallery-left {
+        left: 84px;
+        top: 50%;
+        width: 160px;
+        height: 200px;
+        transform: translateY(-50%) rotate(-3deg);
+    }
+
+    .hero-gallery-right-top {
+        right: 84px;
+        top: 24%;
+        width: 130px;
+        height: 162px;
+        transform: rotate(2deg);
+    }
+
+    .hero-gallery-right-bottom {
+        right: 84px;
+        top: 53%;
+        width: 130px;
+        height: 162px;
+        transform: rotate(-2deg);
+    }
+
+    .hero-gallery-right-top img,
+    .hero-gallery-right-bottom img {
+        object-position: center 35%;
+    }
+
+    /* Project frames: the same gold-frame style, but landscape
+       (16:9) so each project banner shows whole, with its title
+       readable, exactly like the project cards below. Each one
+       links to its project detail page. */
+    .hero-gallery-project {
+        width: 170px;
+        height: 96px;
+    }
+
+    .hero-gallery-left-top {
+        left: 84px;
+        top: 12%;
+        transform: rotate(-2deg);
+    }
+
+    .hero-gallery-left-bottom {
+        left: 84px;
+        top: 76%;
+        transform: rotate(2deg);
+    }
+
+    .hero-gallery-right-topmost {
+        right: 84px;
+        top: 3%;
+        transform: rotate(2deg);
+    }
+
+    .hero-gallery-right-bottommost {
+        right: 84px;
+        top: 82%;
+        transform: rotate(-2deg);
+    }
+
+    /* Project frames are links: a clear hover lift so they read
+       as clickable, like the project cards below. */
+    a.hero-gallery-frame {
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    a.hero-gallery-frame:hover,
+    a.hero-gallery-frame:focus-visible {
+        transform: rotate(0deg) scale(1.06);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, .6), 0 0 28px rgba(16, 185, 129, .45);
+        outline: 2px solid #C9A227;
+        outline-offset: 2px;
+    }
+}
+
+/* Banner slides: the full banner image, edge to edge, so the hero
+   content fills the full width with no empty strip on the side.
+   The image is shown at exactly scale 1, never larger: it fills
+   the 16:9 box exactly and never overflows it on any side, so the
+   portrait's head is never cut at the top. (An earlier slow-zoom
+   animation scaled the image to 1.07, which made it overflow the
+   box and crop the head; its keyframes were missing, so the zoom
+   never actually ran, and the dead reference is removed here.)
+   A slight blur dissolves the edges of the banner's baked-in
+   letters so no ghost text shows through the veil below. */
+.hero-slide-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+    filter: blur(2px);
+}
+
+/* Dark scrim over every background so the overlay text stays
+   readable over the banner artwork. Strengthened (was .68/.78/.86):
+   the banners carry near-white baked-in text, and at the old level
+   that text stayed legible through the scrim and competed with the
+   fixed overlay text. */
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(15, 23, 42, .74) 0%, rgba(15, 23, 42, .82) 55%, rgba(15, 23, 42, .90) 100%);
+    pointer-events: none;
+}
+
+/* Banner slides only: a second, directional veil. The baked-in
+   banner text sits on the left of the artwork, right behind the
+   centred overlay, while the portrait/avatar sits on the right.
+   This veil is heaviest where the text is and fades toward the
+   portrait, so the words disappear while the person stays visible.
+   Together with the scrim above, the text zone reaches about 99%
+   navy: the giant banner letters are huge, so even a faint ghost
+   of them stays traceable, and only a near-opaque veil removes
+   them. The portrait zone stays near today's level, so the banner
+   still reads as a photo backdrop. */
+.hero-slide-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(15, 23, 42, .97) 0%, rgba(15, 23, 42, .97) 72%, rgba(15, 23, 42, .70) 84%, rgba(15, 23, 42, .45) 100%);
+}
+
+/* Fixed overlay: centred, full width, in normal flow so the hero
+   grows with its content. Generous padding keeps the heading clear
+   of the navbar and the intro clear of the dots. The CTA buttons
+   are not here: they sit in the bar below the banner. */
+.hero-overlay {
+    position: relative;
+    z-index: 3;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 56px 76px 56px;
+    text-align: center;
+}
+
+.hero-overlay-logo {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--emerald);
+    box-shadow: 0 0 36px rgba(16, 185, 129, .45);
+}
+
+.hero-overlay-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-greeting {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+    color: var(--mint);
+    margin-bottom: 8px;
+}
+
+.hero-overlay h1 {
+    font-family: var(--font-head);
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    font-weight: 700;
+    color: var(--ice);
+    line-height: 1.2;
+    margin-bottom: 14px;
+    overflow-wrap: break-word;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+
+.hero-divider {
+    width: 120px;
+    height: 3px;
+    margin: 0 auto 18px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--emerald), transparent);
+}
+
+.hero-intro {
+    color: var(--silver);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .4);
+}
+
+/* (The CTA buttons used to live here in .hero-buttons; they now
+   sit in the .hero-cta-bar below the banner.) */
+
+.hero-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--emerald);
+    background: rgba(15, 23, 42, .75);
+    color: var(--emerald);
+    font-size: 1.6rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .25s ease;
+}
+
+.hero-arrow:hover {
+    background: var(--emerald);
+    color: #fff;
+}
+
+.hero-prev { left: 14px; }
+.hero-next { right: 14px; }
+
+/* Dots: on the banner itself, at the bottom of the hero box, so
+   they always sit with the banner they control. */
+.hero-dots {
+    position: absolute;
+    bottom: 18px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    z-index: 5;
+}
+
+.hero-dots button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(219, 234, 254, .4);
+    background-clip: content-box;
+    padding: 16px;
+    cursor: pointer;
+}
+
+.hero-dots button.active {
+    /* background-color, not the background shorthand: the
+       shorthand resets background-clip to border-box and the
+       emerald filled the whole 44px button, a 55px blob. */
+    background-color: var(--emerald);
+    transform: scale(1.25);
+}
+
+/* CTA bar: directly below the banner, never overlapping it. The
+   buttons are centred in the middle of the bar, clear of the
+   fixed chat button (bottom-left corner) and the scroll button
+   (bottom-right corner), so no floating button can cover them.
+   On phones the buttons stack vertically, still centred and
+   narrow enough to stay clear of both corner buttons. */
+.hero-cta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 20px 36px;
+    background: var(--midnight);
+}
+
+/* ---------- Sections ---------- */
+.section-title {
+    font-size: clamp(1.7rem, 4vw, 2.3rem);
+    font-weight: 700;
+    color: var(--ice);
+    margin-bottom: .5rem;
+}
+
+.section-title .accent {
+    color: var(--emerald);
+}
+
+.section-light {
+    background: var(--cloud);
+    color: var(--slate);
+}
+
+.section-light .section-title {
+    color: var(--slate);
+}
+
+.section-light .text-muted {
+    color: #475569 !important;
+}
+
+.section-lead {
+    color: var(--silver);
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.section-light .section-lead {
+    color: #475569;
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    html { scroll-behavior: auto; }
+    .hero-slide { transition: opacity .3s ease, visibility 0s linear .3s; }
+    .scroll-btn { animation: none; }
+}
+
+/* ---------- Cards ---------- */
+.fp-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .1);
+    border-radius: 14px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.fp-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--emerald);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, .45), 0 0 22px rgba(16, 185, 129, .22);
+}
+
+.section-light .fp-card {
+    background: #fff;
+    border-color: rgba(15, 23, 42, .08);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+}
+
+.section-light .fp-card:hover {
+    box-shadow: 0 14px 32px rgba(15, 23, 42, .14), 0 0 22px rgba(16, 185, 129, .18);
+}
+
+.fp-card-img {
+    width: 100%;
+    /* 16:9, the same aspect as every banner image, so the whole
+       banner shows at any card width. A fixed 190px height cropped
+       the left and right of the banners in the 4-per-row home
+       cards, cutting the first letters of the project titles. */
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+    display: block;
+}
+
+.fp-card-img-wrap {
+    position: relative;
+}
+
+.fp-card-body {
+    padding: 18px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.fp-card-body h3 {
+    font-size: 1.3rem;
+    color: var(--ice);
+    margin-bottom: 8px;
+}
+
+.section-light .fp-card-body h3 {
+    color: var(--slate);
+}
+
+.fp-card-body p {
+    color: var(--silver);
+    font-size: .97rem;
+    margin-bottom: 12px;
+}
+
+.section-light .fp-card-body p {
+    color: #475569;
+}
+
+.fp-card-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Small priority ribbon, top corner of the card image. */
+.card-ribbon {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    background: var(--emerald);
+    color: #fff;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .4px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+
+.tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.tech-tags .tag {
+    background: rgba(16, 185, 129, .14);
+    color: var(--mint);
+    border: 1px solid rgba(16, 185, 129, .35);
+    font-size: .8rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+
+.section-light .tech-tags .tag {
+    background: rgba(16, 185, 129, .1);
+    color: #047857;
+}
+
+/* ---------- About / skills ---------- */
+.about-photo {
+    width: 100%;
+    max-width: 380px;
+    /* 4:5, the same shape as the photo file, so it never stretches
+       at any screen width. */
+    aspect-ratio: 4 / 5;
+    height: auto;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 2px solid var(--emerald);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+}
+
+.about-text {
+    text-align: justify;
+    hyphens: auto;
+}
+
+.about-photo-placeholder {
+    width: 100%;
+    max-width: 380px;
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+    border: 2px solid var(--emerald);
+    background: linear-gradient(160deg, var(--charcoal), var(--midnight));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--silver);
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+}
+
+.skill-group-title {
+    color: var(--ice);
+    font-size: 1.15rem;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(219, 234, 254, .12);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.skill-group-title::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--emerald);
+    flex-shrink: 0;
+}
+
+.section-light .skill-group-title {
+    color: var(--slate);
+    border-bottom-color: rgba(15, 23, 42, .12);
+}
+
+.skill-group-count {
+    font-family: var(--font-body);
+    font-size: .8rem;
+    font-weight: 400;
+    color: var(--silver);
+}
+
+.section-light .skill-group-count {
+    color: #64748B;
+}
+
+.skill-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .1);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    height: 100%;
+    min-width: 0;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.skill-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--emerald);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .4), 0 0 18px rgba(16, 185, 129, .18);
+}
+
+.skill-card .skill-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.skill-card .skill-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+
+.skill-card .skill-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.skill-card .skill-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.skill-card h3 {
+    font-size: 1.05rem;
+    color: var(--ice);
+    margin-bottom: 2px;
+    overflow-wrap: break-word;
+}
+
+.skill-card .skill-pct {
+    color: var(--mint);
+    font-size: .9rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.skill-card .skill-tag {
+    color: var(--silver);
+    font-size: .88rem;
+    margin-bottom: 10px;
+    overflow-wrap: break-word;
+}
+
+.skill-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(219, 234, 254, .14);
+    overflow: hidden;
+}
+
+.skill-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald), var(--mint));
+    border-radius: 4px;
+}
+
+/* ---------- Forms ---------- */
+.form-card {
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .1);
+    border-radius: 14px;
+    padding: 28px;
+}
+
+/* ---------- Contact info cards ---------- */
+.contact-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.contact-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .08);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.contact-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .12);
+}
+
+.contact-card-icon {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.contact-card-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.contact-card-icon-whatsapp {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+}
+
+.contact-card-icon-email {
+    background: linear-gradient(135deg, #10B981, #059669);
+}
+
+.contact-card-icon-linkedin {
+    background: linear-gradient(135deg, #0A66C2, #004182);
+}
+
+.contact-card-icon-office {
+    background: linear-gradient(135deg, #2563EB, #10B981);
+}
+
+.contact-card-text {
+    min-width: 0;
+}
+
+.contact-card-text strong {
+    display: block;
+    color: var(--midnight);
+    font-size: 1.05rem;
+}
+
+.contact-card-text span {
+    display: block;
+    color: #475569;
+    overflow-wrap: break-word;
+}
+
+.btn-icon {
+    width: 20px;
+    height: 20px;
+    vertical-align: -4px;
+    margin-right: 6px;
+}
+
+.section-light .form-card {
+    background: #fff;
+    border-color: rgba(15, 23, 42, .08);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .06);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--ice);
+}
+
+.section-light .form-label {
+    color: var(--slate);
+}
+
+/* Admin login labels: the login card is white, so the default ice
+   blue label is unreadable on it. Dark slate on white. */
+.admin-body .form-label {
+    color: var(--slate);
+}
+
+.form-control, .form-select {
+    background: var(--midnight);
+    border: 1px solid rgba(219, 234, 254, .25);
+    color: var(--ice);
+    border-radius: 8px;
+    min-height: 48px;
+    padding: 10px 14px;
+}
+
+.section-light .form-control, .section-light .form-select {
+    background: var(--cloud);
+    border-color: rgba(15, 23, 42, .2);
+    color: var(--slate);
+}
+
+.form-control:focus, .form-select:focus {
+    background: var(--midnight);
+    border-color: var(--emerald);
+    color: var(--ice);
+    box-shadow: 0 0 0 .2rem rgba(16, 185, 129, .25);
+}
+
+.section-light .form-control:focus, .section-light .form-select:focus {
+    background: #fff;
+    color: var(--slate);
+}
+
+.form-control::placeholder {
+    color: var(--silver);
+}
+
+.form-check-input {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.form-check-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.form-check-input:checked {
+    background-color: var(--emerald);
+    border-color: var(--emerald);
+}
+
+/* Honeypot field: never visible to people. */
+.hp-field {
+    position: absolute !important;
+    left: -9999px !important;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+/* ---------- Tool pages ---------- */
+.tool-box {
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .1);
+    border-radius: 14px;
+    padding: 26px;
+}
+
+.tool-result {
+    background: var(--midnight);
+    border: 1px solid rgba(16, 185, 129, .3);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    overflow-wrap: break-word;
+}
+
+.qr-preview {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px;
+    display: inline-block;
+}
+
+.qr-preview img, .qr-preview canvas {
+    display: block;
+    max-width: 100%;
+}
+
+.strength-meter {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(219, 234, 254, .14);
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.strength-meter span {
+    display: block;
+    height: 100%;
+    width: 0;
+    transition: width .3s ease, background .3s ease;
+}
+
+.stat-box {
+    background: var(--midnight);
+    border: 1px solid rgba(219, 234, 254, .12);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+}
+
+.stat-box .stat-num {
+    font-family: var(--font-head);
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--mint);
+}
+
+.stat-box .stat-label {
+    font-size: .85rem;
+    color: var(--silver);
+}
+
+/* ---------- Footer ---------- */
+.fp-footer {
+    background: var(--midnight);
+    border-top: 1px solid rgba(16, 185, 129, .25);
+    color: var(--ice);
+}
+
+.fp-footer .footer-heading {
+    color: var(--emerald);
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgba(16, 185, 129, .35);
+    display: inline-block;
+}
+
+.fp-footer .footer-text {
+    color: var(--silver);
+    font-size: .95rem;
+}
+
+.fp-footer .footer-links {
+    columns: 2;
+    column-gap: 1.5rem;
+}
+
+.fp-footer .footer-links li {
+    margin-bottom: 2px;
+    break-inside: avoid;
+}
+
+.fp-footer .footer-links a {
+    color: var(--ice);
+    display: inline-block;
+    padding: 4px 0;
+    min-height: 30px;
+    transition: color .2s ease, transform .2s ease;
+}
+
+.fp-footer .footer-links a:hover {
+    color: var(--emerald);
+    transform: translateX(3px);
+}
+
+.fp-footer .footer-contact li {
+    color: var(--silver);
+    margin-bottom: 8px;
+    overflow-wrap: break-word;
+}
+
+.fp-footer .footer-contact strong {
+    color: var(--emerald);
+}
+
+.fp-footer .footer-contact a {
+    color: var(--ice);
+    overflow-wrap: break-word;
+}
+
+.fp-footer .footer-contact a:hover {
+    color: var(--emerald);
+}
+
+.fp-footer .footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fp-footer .footer-social a {
+    color: var(--ice);
+    border: 1px solid rgba(219, 234, 254, .3);
+    border-radius: 8px;
+    padding: 8px 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: all .2s ease;
+}
+
+.fp-footer .footer-social a:hover {
+    border-color: var(--emerald);
+    color: var(--emerald);
+}
+
+.footer-bottom {
+    background: #0A1120;
+    border-top: 1px solid rgba(219, 234, 254, .08);
+    color: var(--silver);
+    font-size: .9rem;
+}
+
+.footer-bottom a {
+    color: var(--ice);
+}
+
+.footer-bottom a:hover {
+    color: var(--emerald);
+}
+
+/* ---------- Floating scroll button ---------- */
+.scroll-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1020;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 50%;
+    background: var(--emerald);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, .45);
+    animation: scroll-btn-pulse 2.4s ease-in-out infinite;
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.scroll-btn:hover,
+.scroll-btn:focus-visible {
+    background: #0EA371;
+    transform: translateY(-3px);
+    outline: none;
+}
+
+.scroll-btn svg {
+    width: 24px;
+    height: 24px;
+    transition: transform .3s ease;
+}
+
+/* At the top of the page the arrow points down (scroll to content). */
+.scroll-btn.down svg {
+    transform: rotate(180deg);
+}
+
+@keyframes scroll-btn-pulse {
+    0%, 100% {
+        box-shadow: 0 6px 20px rgba(16, 185, 129, .45), 0 0 0 0 rgba(16, 185, 129, .35);
+    }
+    50% {
+        box-shadow: 0 6px 20px rgba(16, 185, 129, .45), 0 0 0 10px rgba(16, 185, 129, 0);
+    }
+}
+
+/* ---------- AI Assistant chatbot ---------- */
+/* Floating button: bottom-LEFT, so it never covers the bottom-right
+   scroll button. Emerald green with a chat icon. */
+.chat-fab {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 1020;
+    width: 56px;
+    height: 56px;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, .45);
+    animation: scroll-btn-pulse 2.4s ease-in-out infinite;
+    transition: transform .25s ease, background-color .25s ease;
+}
+
+.chat-fab:hover,
+.chat-fab:focus-visible {
+    transform: translateY(-3px);
+    outline: none;
+}
+
+.chat-fab-icon-close {
+    display: none;
+}
+
+.chat-fab.open .chat-fab-icon-chat {
+    display: none;
+}
+
+.chat-fab.open .chat-fab-icon-close {
+    display: block;
+}
+
+/* Chat window: header with the FI logo, Emerald chat background,
+   white visitor bubbles with Midnight text, Ice Blue bot bubbles. */
+.chat-window {
+    position: fixed;
+    left: 20px;
+    bottom: 92px;
+    z-index: 1030;
+    width: min(380px, calc(100vw - 40px));
+    height: min(640px, calc(100dvh - 130px));
+    display: none;
+    flex-direction: column;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--emerald);
+    border: 1px solid rgba(16, 185, 129, .5);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+}
+
+.chat-window.open {
+    display: flex;
+}
+
+.chat-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--midnight);
+    border-bottom: 1px solid rgba(16, 185, 129, .35);
+    flex-shrink: 0;
+}
+
+.chat-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--emerald);
+    background: var(--midnight);
+    flex: 0 0 auto;
+    box-shadow: 0 0 14px rgba(16, 185, 129, .4);
+}
+
+.chat-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.chat-head-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.chat-title {
+    font-family: var(--font-head);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ice);
+    line-height: 1.25;
+}
+
+.chat-subtitle {
+    font-size: .82rem;
+    color: var(--mint);
+}
+
+.chat-close {
+    background: none;
+    border: none;
+    color: var(--ice);
+    font-size: 1.9rem;
+    line-height: 1;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.chat-close:hover {
+    color: var(--emerald);
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--emerald);
+}
+
+.chat-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: .95rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+
+/* Visitor's sent messages: white background, Midnight text. */
+.chat-msg.user {
+    background: #fff;
+    color: var(--midnight);
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+}
+
+/* Bot replies: Ice Blue background, Midnight text. */
+.chat-msg.bot {
+    background: var(--ice);
+    color: var(--midnight);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+}
+
+.chat-msg.bot a {
+    color: #1E40AF;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+.chat-msg.bot a:hover {
+    color: #1D4ED8;
+}
+
+/* Typing indicator: three bouncing dots in an Ice Blue bubble. */
+.chat-msg.typing {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    padding: 12px 16px;
+}
+
+.chat-msg.typing span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--midnight);
+    animation: chat-typing 1.2s ease-in-out infinite;
+}
+
+.chat-msg.typing span:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.chat-msg.typing span:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes chat-typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+}
+
+.chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--emerald);
+    flex-shrink: 0;
+}
+
+.chat-chip {
+    background: #fff;
+    color: var(--midnight);
+    border: 1px solid rgba(15, 23, 42, .2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    min-height: 36px;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.chat-chip:hover,
+.chat-chip:focus-visible {
+    background: var(--midnight);
+    color: #fff;
+    outline: none;
+}
+
+.chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #fff;
+    flex-shrink: 0;
+}
+
+.chat-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid rgba(15, 23, 42, .2);
+    border-radius: 22px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-family: var(--font-body);
+    font-size: .95rem;
+    color: var(--midnight);
+    background: var(--cloud);
+}
+
+.chat-form input:focus {
+    outline: none;
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+}
+
+.chat-send {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: var(--emerald);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.chat-send:hover,
+.chat-send:focus-visible {
+    background: #0EA371;
+    transform: translateY(-2px);
+    outline: none;
+}
+
+@media (max-width: 576px) {
+    .chat-fab {
+        left: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        width: 48px;
+        height: 48px;
+    }
+
+    .chat-window {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: 76px;
+        height: min(85dvh, calc(100dvh - 96px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chat-fab {
+        animation: none;
+    }
+    .chat-msg.typing span {
+        animation: none;
+        opacity: .7;
+    }
+}
+
+/* ---------- Admin ---------- */
+.admin-body {
+    background: var(--cloud);
+    color: var(--slate);
+}
+
+.admin-topbar {
+    background: var(--midnight);
+    border-bottom: 1px solid rgba(16, 185, 129, .3);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.admin-user {
+    color: var(--ice);
+    font-size: .95rem;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: calc(100vh - 57px);
+}
+
+.admin-sidebar {
+    width: 250px;
+    flex: 0 0 250px;
+    background: var(--midnight);
+    min-height: calc(100vh - 57px);
+}
+
+.admin-nav .nav-link {
+    color: var(--ice);
+    padding: 12px 18px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-left: 3px solid transparent;
+}
+
+.admin-nav .nav-link:hover {
+    background: rgba(16, 185, 129, .1);
+    color: var(--mint);
+}
+
+.admin-nav .nav-link.active {
+    background: rgba(16, 185, 129, .14);
+    border-left-color: var(--emerald);
+    color: var(--emerald);
+    font-weight: 600;
+}
+
+.admin-nav-badge {
+    background: var(--emerald);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 2px 8px;
+    min-width: 24px;
+    text-align: center;
+}
+
+.admin-nav-badge.badge-alert {
+    background: #DC2626;
+}
+
+.admin-content {
+    flex: 1;
+    min-width: 0;
+    background: var(--cloud);
+}
+
+.admin-page-title {
+    font-size: 1.6rem;
+    color: var(--slate);
+    margin-bottom: 20px;
+}
+
+.admin-content .card {
+    border: 1px solid rgba(15, 23, 42, .1);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+}
+
+.admin-content .card-header {
+    background: var(--midnight);
+    color: var(--ice);
+    font-weight: 600;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.admin-content .form-label {
+    color: var(--slate);
+}
+
+.admin-content .form-control, .admin-content .form-select {
+    background: #fff;
+    border-color: rgba(15, 23, 42, .25);
+    color: var(--slate);
+}
+
+.admin-content .form-control:focus, .admin-content .form-select:focus {
+    background: #fff;
+    color: var(--slate);
+}
+
+.admin-content table {
+    background: #fff;
+}
+
+.admin-stat {
+    background: var(--midnight);
+    color: var(--ice);
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    border: 1px solid rgba(16, 185, 129, .2);
+}
+
+.admin-stat .stat-num {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--mint);
+}
+
+.admin-stat .stat-label {
+    color: var(--silver);
+    font-size: .92rem;
+}
+
+.admin-thumb {
+    width: 90px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid rgba(15, 23, 42, .15);
+}
+
+/* Short desktop viewports: compact the hero overlay so the
+   heading, intro, buttons and dots still fit within the first
+   viewport height below the navbar on short laptop screens. */
+@media (min-width: 992px) and (max-height: 760px) {
+    .hero-overlay {
+        padding: 32px 76px 32px;
+    }
+
+    .hero-overlay-logo {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 12px;
+    }
+
+    .hero-overlay h1 {
+        font-size: 2.3rem;
+        margin-bottom: 10px;
+    }
+
+    .hero-divider {
+        margin-bottom: 12px;
+    }
+
+    .hero-intro {
+        margin-bottom: 18px;
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991px) {
+    .fp-navbar .navbar-collapse {
+        background: var(--midnight);
+        border-top: 1px solid rgba(219, 234, 254, .12);
+        padding: 10px 0;
+    }
+
+    /* Below desktop the 16:9 box is dropped: at 768px a 16:9 hero
+       is only 432px tall while the overlay needs about 570px, so
+       the hero height follows the content instead. The backgrounds
+       still fill edge to edge (cover), so there are no bars. */
+    .hero-slider {
+        aspect-ratio: auto;
+        min-height: 0;
+    }
+
+    /* On tall narrow heroes the 16:9 banner is cropped at the
+       sides; keep the portrait (right side of the artwork) in
+       frame instead of cropping it out. */
+    .hero-slide-bg img {
+        object-position: 80% center;
+    }
+
+    .hero-overlay {
+        padding: 48px 60px 84px;
+    }
+
+    .hero-arrow {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 576px) {
+    .fp-main {
+        padding-top: 66px;
+    }
+
+    .brand-text {
+        font-size: 1.15rem;
+    }
+
+    .logo-circle {
+        width: 40px;
+        height: 40px;
+    }
+
+    .hero-slider {
+        min-height: 0;
+    }
+
+    .hero-overlay {
+        padding: 40px 20px 68px;
+    }
+
+    /* Phones: the CTA buttons stack vertically and stay centred
+       in a narrow column, clear of the fixed chat button
+       (bottom-left) and scroll button (bottom-right). */
+    .hero-cta-bar {
+        flex-direction: column;
+        padding: 24px 20px 32px;
+    }
+
+    .hero-cta-bar .btn {
+        width: 220px;
+        text-align: center;
+    }
+
+    .hero-overlay-logo {
+        width: 84px;
+        height: 84px;
+        margin-bottom: 14px;
+    }
+
+    /* Arrows are hidden on phones: at 320px they would sit on top
+       of the centred text. Dots and auto-slide still work. */
+    .hero-arrow {
+        display: none;
+    }
+
+    .hero-dots {
+        bottom: 12px;
+    }
+
+    /* Card images keep their 16:9 aspect at every width. */
+    .form-card, .tool-box {
+        padding: 20px;
+    }
+
+    .skill-card {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .welcome-logo {
+        width: 120px;
+        height: 120px;
+    }
+
+    .footer-bottom .container {
+        text-align: center;
+        gap: 8px;
+    }
+
+    /* Floating scroll button: smaller on phones so it never covers
+       the centred footer links. */
+    .scroll-btn {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        width: 44px;
+        height: 44px;
+    }
+
+    .scroll-btn svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* Wide-gutter rows (g-5) use 3rem gutters, but a standard
+       container only provides 12px of padding, so the row sticks
+       out 12px on each side at phone widths. Tighten the gutter
+       on phones so the row stays inside the viewport. */
+    .row.g-5 {
+        --bs-gutter-x: 1.5rem;
+    }
+
+    .admin-topbar .admin-user {
+        display: none;
+    }
+
+    .admin-topbar .brand-text {
+        font-size: 1rem;
+    }
+
+    .admin-topbar .brand-emerald {
+        display: none;
+    }
+
+    .admin-topbar .container-fluid {
+        gap: 8px;
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .admin-sidebar .btn-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .admin-content .table-responsive table td {
+        min-width: 120px;
+    }
+}
+
+/* ---------- FAQs page ---------- */
+.faq-list {
+    max-width: 820px;
+}
+
+.faq-item {
+    background: var(--charcoal);
+    border: 1px solid rgba(219, 234, 254, .12);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.faq-question {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.faq-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 14px 18px;
+    background: none;
+    border: 0;
+    color: var(--ice);
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.faq-toggle:hover {
+    color: var(--mint);
+}
+
+.faq-toggle:focus-visible {
+    outline: 2px solid var(--emerald);
+    outline-offset: -2px;
+}
+
+.faq-icon {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, .15);
+    color: var(--emerald);
+    font-size: 1.3rem;
+    font-weight: 700;
+    transition: transform .25s ease, background .25s ease;
+}
+
+.faq-toggle:not(.collapsed) .faq-icon {
+    transform: rotate(45deg);
+    background: var(--emerald);
+    color: #fff;
+}
+
+.faq-answer {
+    padding: 0 18px 18px;
+    color: var(--silver);
+}
+
+.faq-answer p {
+    margin: 0;
+}
+
+@media (max-width: 576px) {
+    .faq-toggle {
+        min-height: 52px;
+        padding: 12px 14px;
+        font-size: 1rem;
+    }
+    .faq-answer {
+        padding: 0 14px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faq-icon {
+        transition: none;
+    }
+}
