@@ -161,21 +161,65 @@ $platforms = [
                 </div>
 
             <?php elseif ($tool['slug'] === 'select-a-person'): ?>
-                <p style="color:var(--silver);">Write one name on each line, then tap Pick a Person. The tool chooses one at random — perfect for deciding whose turn it is.</p>
+                <p style="color:var(--silver);">Write one name on each line, then spin the wheel. It stops on one name — perfect for deciding whose turn it is.</p>
                 <form id="pickForm">
                     <div class="mb-3">
                         <label class="form-label" for="pickNames">Names (one per line)</label>
                         <textarea class="form-control" id="pickNames" rows="8" placeholder="Ahmed&#10;Sara&#10;Bilal&#10;Fatima"></textarea>
                     </div>
-                    <button type="submit" class="btn btn-emerald" id="pickSubmit">Pick a Person</button>
+                    <button type="submit" class="btn btn-emerald" id="pickSubmit">Spin the Wheel</button>
                     <button type="button" class="btn btn-outline-emerald" id="pickClear">Clear</button>
                     <p id="pickStatus" class="mt-3 mb-0" style="color:var(--silver);" role="status"></p>
                 </form>
+                <div class="text-center mt-4">
+                    <div style="width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #10B981;margin:0 auto -4px;position:relative;z-index:1;"></div>
+                    <canvas id="pickWheel" width="360" height="360" style="max-width:360px;width:100%;height:auto;"></canvas>
+                </div>
                 <div id="pickResult" class="mt-4 text-center" hidden>
                     <p class="mb-1" style="color:var(--silver);">Selected person</p>
                     <div id="pickName" class="section-title" style="font-size:2.2rem;"></div>
                 </div>
-                <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Tip: add at least two names. The pick is random every time.</p>
+                <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Tip: add at least two names (maximum 12 on the wheel). The spin is random every time.</p>
+
+            <?php elseif ($tool['slug'] === 'flappy-bird'): ?>
+                <p style="color:var(--silver);">Tap the game, press Space, or tap the Flap button to fly. Pass through the pipes to score. One hit and it is over.</p>
+                <div class="text-center">
+                    <canvas id="flappyCanvas" width="400" height="520" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;"></canvas>
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <div class="stat-card" style="min-width:110px;"><div class="stat-num" id="flappyScore">0</div><div class="stat-label">Score</div></div>
+                    <div class="stat-card" style="min-width:110px;"><div class="stat-num" id="flappyBest">0</div><div class="stat-label">Best</div></div>
+                </div>
+                <div class="text-center mt-3">
+                    <button type="button" class="btn btn-emerald" id="flappyStart">Start Game</button>
+                    <button type="button" class="btn btn-outline-emerald" id="flappyFlap">Flap</button>
+                </div>
+                <p id="flappyStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Tap Start, then tap the game or press Space to flap.</p>
+
+            <?php elseif ($tool['slug'] === 'tic-tac-toe'): ?>
+                <p style="color:var(--silver);">You are X. Play against the computer or a friend on the same phone.</p>
+                <div class="text-center mb-3">
+                    <button type="button" class="btn btn-emerald btn-sm" id="tttModeCpu">Vs Computer</button>
+                    <button type="button" class="btn btn-outline-emerald btn-sm" id="tttModeFriend">Vs Friend</button>
+                </div>
+                <div id="tttBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto;">
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="0" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="1" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="2" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="3" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="4" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="5" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="6" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="7" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                    <button type="button" class="ttt-cell btn btn-outline-emerald" data-cell="8" style="aspect-ratio:1;font-size:2.4rem;font-weight:700;"></button>
+                </div>
+                <p id="tttStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Your turn (X).</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreX">0</div><div class="stat-label">X Wins</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreO">0</div><div class="stat-label">O Wins</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreD">0</div><div class="stat-label">Draws</div></div>
+                </div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button></div>
 
             <?php elseif ($tool['slug'] === 'pdf-maker'): ?>
                 <p style="color:var(--silver);">Convert files to PDF, or a PDF back to Word, right in your browser. Four ways to use it: type text, add images, upload a Word file, or turn a PDF into a Word file. Nothing is uploaded to our server.</p>
