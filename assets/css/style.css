@@ -807,6 +807,11 @@ body.drawer-open {
     .hero-tree-frame { width: 74px; }
     .hero-tree-label { display: none; }
 
+    /* The tree is hidden on phones: at this width it squeezes the
+       welcome text into a narrow column and overlaps it. The sections
+       and projects it links to are right below the hero anyway. */
+    .hero-tree { display: none; }
+
     /* No arrows on phones: swipe (45px) and the dots navigate. The
        arrows would sit on top of the banner text at this width. */
     .hero-arrow { display: none; }
