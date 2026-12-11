@@ -628,48 +628,34 @@ body.drawer-open {
    animation scaled the image to 1.07, which made it overflow the
    box and crop the head; its keyframes were missing, so the zoom
    never actually ran, and the dead reference is removed here.)
-   A slight blur dissolves the edges of the banner's baked-in
-   letters so no ghost text shows through the veil below. */
+   No blur: the banners carry no baked-in text any more (v3 artwork
+   is photo only), so there are no letters to dissolve and the
+   portrait stays sharp. */
 .hero-slide-bg img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center 20%;
     display: block;
-    filter: blur(2px);
 }
 
-/* Dark scrim over every background so the overlay text stays
-   readable over the banner artwork. Strengthened (was .68/.78/.86):
-   the banners carry near-white baked-in text, and at the old level
-   that text stayed legible through the scrim and competed with the
-   fixed overlay text. */
+/* Light scrim over every background so the overlay text stays
+   readable over the banner artwork. Kept light on purpose: the
+   banners are photo-only now (no baked-in text to hide), so the
+   portrait must stay clearly visible. An earlier near-opaque
+   scrim + veil hid the photo almost completely; the overlay text
+   also carries its own shadow, so this level is enough. */
 .hero-scrim {
     position: absolute;
     inset: 0;
     z-index: 2;
-    background: linear-gradient(180deg, rgba(15, 23, 42, .74) 0%, rgba(15, 23, 42, .82) 55%, rgba(15, 23, 42, .90) 100%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, .42) 0%, rgba(15, 23, 42, .50) 55%, rgba(15, 23, 42, .58) 100%);
     pointer-events: none;
 }
 
-/* Banner slides only: a second, directional veil. The baked-in
-   banner text sits on the left of the artwork, right behind the
-   centred overlay, while the portrait/avatar sits on the right.
-   This veil is heaviest where the text is and fades toward the
-   portrait, so the words disappear while the person stays visible.
-   Together with the scrim above, the text zone reaches about 99%
-   navy: the giant banner letters are huge, so even a faint ghost
-   of them stays traceable, and only a near-opaque veil removes
-   them. The portrait zone stays near today's level, so the banner
-   still reads as a photo backdrop. */
-.hero-slide-bg::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(90deg, rgba(15, 23, 42, .97) 0%, rgba(15, 23, 42, .97) 72%, rgba(15, 23, 42, .70) 84%, rgba(15, 23, 42, .45) 100%);
-}
+/* No second veil any more. The old directional veil existed only
+   to hide the banners' baked-in text; the v3 banners have no text
+   in the artwork, so the veil would only darken the photo. */
 
 /* Fixed overlay: centred, full width, in normal flow so the hero
    grows with its content. Generous padding keeps the heading clear
