@@ -199,7 +199,10 @@ foreach ($downloaderSlugs as $slug) {
             </form>
             <div class="text-center mt-4">
                 <div style="width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:22px solid #10B981;margin:0 auto -4px;position:relative;z-index:1;"></div>
-                <canvas id="pickWheel" width="360" height="360" style="max-width:360px;width:100%;height:auto;"></canvas>
+<div style="position:relative;display:inline-block;max-width:360px;width:100%;">
+                    <canvas id="pickWheel" width="360" height="360" style="width:100%;height:auto;display:block;"></canvas>
+                    <img src="/assets/img/logo.webp" alt="Faiq Imran logo" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #10B981;pointer-events:none;">
+                </div>
             </div>
             <div id="pickResult" class="mt-4 text-center" hidden>
                 <p class="mb-1" style="color:var(--silver);">Selected person</p>
