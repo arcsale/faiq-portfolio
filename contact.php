@@ -13,7 +13,14 @@ $page_breadcrumbs = [
     ['name' => 'Home', 'url' => '/index.php'],
     ['name' => 'Contact', 'url' => '/contact.php'],
 ];
-require __DIR__ . '/includes/header.php';
+// Load config/session/mailer WITHOUT the layout header: the POST block
+// below must run before any HTML is sent, so a failed security check
+// can still send a real 403 status. The header is included after
+// the POST handling, just before the page is rendered.
+require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/csrf.php';
 require_once __DIR__ . '/includes/mailer.php';
 
 $errors  = [];
@@ -133,6 +140,7 @@ if ($success) {
 }
 ?>
 
+<?php require __DIR__ . '/includes/header.php'; ?>
 <?php require __DIR__ . '/includes/contact-section.php'; ?>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
