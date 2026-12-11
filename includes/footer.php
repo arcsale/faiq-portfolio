@@ -23,7 +23,7 @@ $logoPath      = trim((string) settings_get('logo_path', ''));
 $logoUrl       = $logoPath !== '' ? '/' . ltrim($logoPath, '/') : '/assets/img/logo.webp';
 
 $waNumber = wa_number($contactWhatsapp);
-$mapsUrl  = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($officeAddress);
+$mapsUrl  = (string) settings_get('office_maps_url', 'https://maps.app.goo.gl/NMEtgNp4KcXFtJjE9');
 ?>
 </main>
 <footer class="fp-footer">

@@ -50,7 +50,7 @@ $waNumber        = wa_number($contactWhatsapp);
 $socials         = social_links();
 $linkedinUrl     = $socials['LinkedIn'] ?? '';
 $linkedinShort   = $linkedinUrl !== '' ? (string) preg_replace('#^https?://(www\.)?#', '', $linkedinUrl) : '';
-$mapsUrl         = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($officeAddress);
+$mapsUrl         = (string) settings_get('office_maps_url', 'https://maps.app.goo.gl/NMEtgNp4KcXFtJjE9');
 $captcha         = captcha_question();
 
 /** Render one card ribbon (empty string when no ribbon text). */

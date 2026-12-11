@@ -119,7 +119,7 @@ $officeAddress     = $office;
 $waNumber          = wa_number($phone);
 $linkedinUrl       = $socials['LinkedIn'] ?? '';
 $linkedinShort     = $linkedinUrl !== '' ? (string) preg_replace('#^https?://(www\.)?#', '', $linkedinUrl) : '';
-$mapsUrl           = 'https://www.google.com/maps/search/?api=1&query=' . urlencode($office);
+$mapsUrl           = (string) settings_get('office_maps_url', 'https://maps.app.goo.gl/NMEtgNp4KcXFtJjE9');
 $contactValues     = $values;
 $contactAlerts     = '';
 if ($success) {
