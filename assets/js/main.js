@@ -390,7 +390,7 @@
             },
             {
                 keys: ["tool", "tools", "free tool", "free tools", "game", "games"],
-                reply: "Faiq offers 11 free tools and games on this website: YouTube downloader, Facebook downloader, Instagram downloader, TikTok downloader, QR generator, PDF Converter, Password generator, Word counter, Select a Person, Flappy Bird, and Tic-Tac-Toe. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
+                reply: "Faiq offers 12 free tools and games on this website: YouTube downloader, Facebook downloader, Instagram downloader, TikTok downloader, Video Clipper, QR generator, PDF Converter, Password generator, Word counter, Select a Person, Flappy Bird, and Tic-Tac-Toe. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["cv", "resume"],
@@ -1068,6 +1068,175 @@
                 });
         });
     }
+    // ---- Video Clipper: fetch, preview, 10-second clips ----
+    var clipForm = document.getElementById('clipForm');
+    if (clipForm) {
+        var clipUrl = document.getElementById('clipUrl');
+        var clipSubmit = document.getElementById('clipSubmit');
+        var clipStatus = document.getElementById('clipStatus');
+        var clipPreview = document.getElementById('clipPreview');
+        var clipResult = document.getElementById('clipResult');
+        var clipJob = null;
+        var clipTimer = null;
+        var clipFailures = 0;
+        var clipStartedAt = 0;
+
+        function clipFmtTime(sec) {
+            sec = Math.max(0, Math.round(sec || 0));
+            var m = Math.floor(sec / 60);
+            var s = sec % 60;
+            return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+        function clipFmtSize(bytes) {
+            if (!bytes) return '';
+            if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        function clipStopPolling() {
+            if (clipTimer) { clearInterval(clipTimer); clipTimer = null; }
+        }
+        function clipFileUrl(file, download) {
+            return '/tools_api.php?action=clip_file&job=' + encodeURIComponent(clipJob)
+                + '&file=' + encodeURIComponent(file) + (download ? '&download=1' : '');
+        }
+        function clipShowPreview(data) {
+            var count = Math.max(1, Math.ceil((data.duration || 0) / 10));
+            var html = '';
+            if (data.title) html += '<h3 class="h5">' + escapeHtml(data.title) + '</h3>';
+            html += '<video controls playsinline preload="metadata" src="' + clipFileUrl('source', false)
+                + '" style="width:100%;max-height:420px;border-radius:12px;background:#000;"></video>';
+            html += '<p class="mt-2 mb-3" style="color:var(--silver);">Length ' + clipFmtTime(data.duration)
+                + (data.size ? ' · ' + clipFmtSize(data.size) : '')
+                + ' · will make <strong>' + count + '</strong> clip' + (count === 1 ? '' : 's') + ' of 10 seconds</p>';
+            html += '<button type="button" class="btn btn-emerald" id="clipMakeBtn">Make 10-Second Clips</button>';
+            clipPreview.innerHTML = html;
+            var makeBtn = document.getElementById('clipMakeBtn');
+            if (makeBtn) makeBtn.addEventListener('click', clipMake);
+        }
+        function clipShowClips(data) {
+            var clips = data.clips || [];
+            var html = '<div class="d-flex flex-wrap align-items-center gap-3 mb-3">'
+                + '<h3 class="h5 mb-0">' + clips.length + ' clip' + (clips.length === 1 ? '' : 's') + ' ready</h3>'
+                + '<a class="btn btn-emerald" href="/tools_api.php?action=clip_zip&job=' + encodeURIComponent(clipJob) + '">Download All (ZIP)</a>'
+                + '</div><div class="row g-3">';
+            clips.forEach(function (clip) {
+                html += '<div class="col-6 col-md-4"><div class="stat-card" style="text-align:left;">'
+                    + '<video controls playsinline preload="none"'
+                    + (clip.thumb ? ' poster="' + clipFileUrl(clip.thumb, false) + '"' : '')
+                    + ' src="' + clipFileUrl(clip.file, false) + '" style="width:100%;max-height:260px;border-radius:8px;background:#000;"></video>'
+                    + '<div class="mt-2"><strong>Clip ' + clip.n + '</strong> <span style="color:var(--silver);">'
+                    + clipFmtTime(clip.start) + '–' + clipFmtTime(clip.end)
+                    + (clip.size ? ' · ' + clipFmtSize(clip.size) : '') + '</span></div>'
+                    + '<a class="btn btn-outline-emerald btn-sm w-100 mt-2" href="' + clipFileUrl(clip.file, true) + '">Download Clip ' + clip.n + '</a>'
+                    + '</div></div>';
+            });
+            html += '</div>';
+            clipResult.innerHTML = html;
+        }
+        function clipPoll() {
+            fetch('/tools_api.php?action=clip_status&job=' + encodeURIComponent(clipJob))
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    clipFailures = 0;
+                    if (!data.ok) {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = data.error || 'Something went wrong. Please try again.';
+                        return;
+                    }
+                    if (data.state === 'queued' || data.state === 'fetching') {
+                        clipStatus.textContent = 'Fetching the video, please wait...'
+                            + (data.percent ? ' ' + data.percent + '%' : '');
+                    } else if (data.state === 'fetched') {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = 'Video fetched. Press play to check it, then make the clips.';
+                        clipShowPreview(data);
+                    } else if (data.state === 'clipping') {
+                        clipStatus.textContent = 'Making your 10-second clips, please wait...'
+                            + (data.percent ? ' ' + data.percent + '%' : '');
+                    } else if (data.state === 'done') {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = 'All clips are ready. Download them below.';
+                        clipShowClips(data);
+                    } else if (data.state === 'error') {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = data.error || 'Something went wrong. Please try again.';
+                    }
+                    if (clipTimer && Date.now() - clipStartedAt > 20 * 60 * 1000) {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = 'This is taking longer than usual. Please try again in a little while.';
+                    }
+                })
+                .catch(function () {
+                    clipFailures++;
+                    if (clipFailures >= 5) {
+                        clipStopPolling();
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = 'Connection problem. Please check your internet and try again.';
+                    }
+                });
+        }
+        function clipStartPolling() {
+            clipStopPolling();
+            clipFailures = 0;
+            clipStartedAt = Date.now();
+            clipTimer = setInterval(clipPoll, 2000);
+            clipPoll();
+        }
+        function clipMake() {
+            var makeBtn = document.getElementById('clipMakeBtn');
+            if (makeBtn) makeBtn.disabled = true;
+            clipResult.innerHTML = '';
+            clipStatus.textContent = 'Making your 10-second clips, please wait...';
+            fetch('/tools_api.php?action=clip_make&job=' + encodeURIComponent(clipJob))
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (!data.ok) {
+                        if (makeBtn) makeBtn.disabled = false;
+                        clipStatus.textContent = data.error || 'The clips could not be started. Please try again.';
+                        return;
+                    }
+                    clipStartPolling();
+                })
+                .catch(function () {
+                    if (makeBtn) makeBtn.disabled = false;
+                    clipStatus.textContent = 'Something went wrong. Please check your connection and try again.';
+                });
+        }
+        clipForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var url = clipUrl.value.trim();
+            if (url === '') {
+                clipStatus.textContent = 'Please paste a video link first.';
+                return;
+            }
+            clipStopPolling();
+            clipPreview.innerHTML = '';
+            clipResult.innerHTML = '';
+            clipSubmit.disabled = true;
+            clipStatus.textContent = 'Fetching the video, please wait...';
+            fetch('/tools_api.php?action=clip_start&url=' + encodeURIComponent(url))
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (!data.ok) {
+                        clipSubmit.disabled = false;
+                        clipStatus.textContent = data.error || 'That link could not be read. Please check the link and try again.';
+                        return;
+                    }
+                    clipJob = data.job;
+                    clipStartPolling();
+                })
+                .catch(function () {
+                    clipSubmit.disabled = false;
+                    clipStatus.textContent = 'Something went wrong. Please check your connection and try again.';
+                });
+        });
+    }
+
     // ---- Select a Person: spinning wheel ----
     var pickForm = document.getElementById('pickForm');
     if (pickForm) {

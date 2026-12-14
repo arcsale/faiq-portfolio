@@ -10,7 +10,7 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/functions.php';
 
 $page_title       = 'Free Online Tools & Games – Video Downloaders, QR, PDF & More';
-$page_description = '11 free online tools and games: YouTube, Facebook, Instagram and TikTok video downloaders, QR generator, PDF converter, password generator, word counter, name picker wheel, Flappy Bird and Tic-Tac-Toe. No signup.';
+$page_description = '12 free online tools and games: YouTube, Facebook, Instagram and TikTok video downloaders, a video clipper that splits videos into 10-second clips, QR generator, PDF converter, password generator, word counter, name picker wheel, Flappy Bird and Tic-Tac-Toe. No signup.';
 $page_breadcrumbs = [
     ['name' => 'Home', 'url' => '/index.php'],
     ['name' => 'Free Tools', 'url' => '/tools.php'],

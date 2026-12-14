@@ -11,6 +11,15 @@
  *                                          and serves the file itself as an attachment
  *                                          (yt-dlp must be installed; ffmpeg is needed
  *                                          to merge video + audio formats)
+ *   clip_start  GET ?action=clip_start&url=...   → start fetching a video
+ *                                                  for the Video Clipper (any
+ *                                                  public link); returns a job id
+ *   clip_status GET ?action=clip_status&job=...  → JSON job state to poll
+ *   clip_make   GET ?action=clip_make&job=...    → split the fetched video
+ *                                                  into 10-second clips
+ *   clip_file   GET ?action=clip_file&job=...&file=source|clip-000|thumb-000
+ *                                                  → preview/download one file
+ *   clip_zip    GET ?action=clip_zip&job=...     → all clips as one ZIP
  *
  * Notes:
  * - Video downloads need yt-dlp on the server. When it is missing, the
@@ -24,6 +33,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/includes/config.php';
+require __DIR__ . '/includes/clipper.php';
 
 $action = trim((string) ($_GET['action'] ?? ''));
 
@@ -367,6 +377,115 @@ if ($action === 'download') {
     @unlink($tmpDir . '/err.log');
     @rmdir($tmpDir);
     exit;
+}
+
+// ---------------------------------------------------------------------
+// Video Clipper: fetch any public video link, preview it, split it
+// into 10-second clips, download one clip or all of them as a ZIP.
+// The heavy work runs in scripts/clip_worker.php in the background;
+// these actions start jobs, report progress and serve the files.
+// ---------------------------------------------------------------------
+if ($action === 'clip_start') {
+    $url = clip_valid_url((string) ($_GET['url'] ?? ''));
+    if ($url === '') {
+        api_json(['ok' => false, 'error' => 'Please paste a valid video link (starting with http:// or https://).'], 400);
+    }
+    if (ytdlp_path() === '') {
+        api_json(['ok' => false, 'error' => 'The clipper is not set up on this server yet (yt-dlp is missing).'], 503);
+    }
+    clip_sweep();
+    if (clip_active_count() >= CLIP_MAX_ACTIVE) {
+        api_json(['ok' => false, 'error' => 'The server is busy making clips right now. Please try again in a minute.'], 429);
+    }
+    $jobId = bin2hex(random_bytes(8));
+    $dir = clip_job_dir($jobId);
+    if (!mkdir($dir, 0700, true)) {
+        api_json(['ok' => false, 'error' => 'The clipper could not be started. Please try again.'], 500);
+    }
+    clip_status_write($dir, ['state' => 'queued', 'percent' => null, 'created' => time()]);
+    clip_spawn($jobId, 'fetch', $url);
+    api_json(['ok' => true, 'job' => $jobId]);
+}
+
+if ($action === 'clip_status' || $action === 'clip_make' || $action === 'clip_file' || $action === 'clip_zip') {
+    $jobId = trim((string) ($_GET['job'] ?? ''));
+    $dir = clip_job_id_valid($jobId) ? clip_job_dir($jobId) : '';
+    $status = $dir !== '' && is_dir($dir) ? clip_status_read($dir) : null;
+    if ($status === null) {
+        if ($action === 'clip_file' || $action === 'clip_zip') {
+            http_response_code(404);
+            exit('This clip session has expired. Please fetch the video again.');
+        }
+        api_json(['ok' => false, 'error' => 'This clip session has expired. Please fetch the video again.'], 404);
+    }
+
+    if ($action === 'clip_status') {
+        unset($status['created'], $status['updated']);
+        api_json(array_merge(['ok' => true, 'job' => $jobId], $status));
+    }
+
+    if ($action === 'clip_make') {
+        $state = (string) ($status['state'] ?? '');
+        if ($state === 'fetched') {
+            clip_status_write($dir, ['state' => 'clipping', 'percent' => 0]);
+            clip_spawn($jobId, 'clip');
+            api_json(['ok' => true, 'job' => $jobId, 'state' => 'clipping']);
+        }
+        if ($state === 'done' || $state === 'clipping') {
+            api_json(['ok' => true, 'job' => $jobId, 'state' => $state]);
+        }
+        if ($state === 'error') {
+            api_json(['ok' => false, 'error' => (string) ($status['error'] ?? 'Something went wrong. Please fetch the video again.')], 400);
+        }
+        api_json(['ok' => false, 'error' => 'The video is still being fetched. Please wait a moment.'], 409);
+    }
+
+    if ($action === 'clip_file') {
+        $file = trim((string) ($_GET['file'] ?? ''));
+        $download = ($_GET['download'] ?? '') === '1';
+        if ($file === 'source') {
+            $path = $dir . '/source.mp4';
+            $mime = 'video/mp4';
+            $name = 'video.mp4';
+        } elseif (preg_match('/^clip-(\d{3})$/', $file, $m)) {
+            $path = $dir . '/' . $file . '.mp4';
+            $mime = 'video/mp4';
+            $name = sprintf('clip-%02d.mp4', (int) $m[1] + 1);
+        } elseif (preg_match('/^thumb-\d{3}$/', $file)) {
+            $path = $dir . '/' . $file . '.jpg';
+            $mime = 'image/jpeg';
+            $name = $file . '.jpg';
+        } else {
+            http_response_code(400);
+            exit('Bad request.');
+        }
+        if (!is_file($path)) {
+            http_response_code(404);
+            exit('That file is not available any more. Please fetch the video again.');
+        }
+        clip_stream_file($path, $mime, $download ? $name : null);
+    }
+
+    // clip_zip: every clip in one ZIP download.
+    $clips = $status['clips'] ?? null;
+    if (($status['state'] ?? '') !== 'done' || !is_array($clips) || $clips === []) {
+        http_response_code(409);
+        exit('The clips are not ready yet.');
+    }
+    $files = [];
+    foreach ($clips as $clip) {
+        $path = $dir . '/' . (string) ($clip['file'] ?? '') . '.mp4';
+        if (is_file($path)) {
+            $files[sprintf('clip-%02d.mp4', (int) ($clip['n'] ?? 0))] = $path;
+        }
+    }
+    if ($files === []) {
+        http_response_code(404);
+        exit('Those clips are not available any more. Please fetch the video again.');
+    }
+    $slug = strtolower((string) preg_replace('/[^A-Za-z0-9]+/', '-', (string) ($status['title'] ?? '')));
+    $slug = trim(substr($slug, 0, 40), '-');
+    clip_stream_zip($files, ($slug !== '' ? $slug : 'video') . '-clips.zip');
 }
 
 api_json(['ok' => false, 'error' => 'Unknown action.'], 400);

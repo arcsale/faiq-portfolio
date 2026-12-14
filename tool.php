@@ -196,6 +196,21 @@ $toolSeo = [
             ['q' => 'How good is the computer?', 'a' => 'The computer blocks your winning moves and takes its own wins when it can, so it is a fair challenge.'],
         ],
     ],
+    'video-clipper' => [
+        'title' => 'Video Clipper – Split Video into 10 Second Clips Free',
+        'desc'  => 'Split any video into 10-second clips free. Paste a video link, preview it, make the clips and download one clip or all clips together. No signup.',
+        'how'   => 'How to clip a video into 10-second parts',
+        'steps' => [
+            'Paste the link of the video you want to clip and tap Fetch Video.',
+            'The video appears on the page. Check it, then tap Make 10-Second Clips.',
+            'Download any single clip, or tap Download All to get every clip in one ZIP file.',
+        ],
+        'faqs' => [
+            ['q' => 'Is the video clipper free?', 'a' => 'Yes, it is 100 percent free with no signup and no watermark on the clips.'],
+            ['q' => 'How long can the video be?', 'a' => 'Videos up to 30 minutes long can be clipped. A 30-minute video makes 180 clips of 10 seconds each.'],
+            ['q' => 'Which video links work?', 'a' => 'Links from YouTube, Facebook, Instagram, TikTok and most other video sites, plus direct links to video files. The video must be public.'],
+        ],
+    ],
 ];
 
 $page_title       = $toolSeo[$tool['slug']]['title'] ?? $tool['title'];
@@ -267,6 +282,20 @@ $platforms = [
                 </form>
                 <div id="dlResult" class="mt-3"></div>
                 <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Note: downloads only work for videos the platform allows. Some videos are blocked by the platform itself, and in that case the tool will say so.</p>
+
+            <?php elseif ($tool['slug'] === 'video-clipper'): ?>
+                <p style="color:var(--silver);">Paste any video link below. The video will appear here, then one tap splits it into 10-second clips you can download one by one or all together.</p>
+                <form id="clipForm">
+                    <div class="mb-3">
+                        <label class="form-label" for="clipUrl">Video link</label>
+                        <input type="url" class="form-control" id="clipUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                    </div>
+                    <button type="submit" class="btn btn-emerald" id="clipSubmit">Fetch Video</button>
+                    <p id="clipStatus" class="mt-3 mb-0" style="color:var(--silver);" role="status"></p>
+                </form>
+                <div id="clipPreview" class="mt-3"></div>
+                <div id="clipResult" class="mt-3"></div>
+                <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Note: videos up to 30 minutes can be clipped, and the video must be public. Clips stay available for a few hours, so download them soon after making them.</p>
 
             <?php elseif ($tool['slug'] === 'qr-generator'): ?>
                 <p style="color:var(--silver);">Type any text or link and get a QR code you can download as a PNG image.</p>

@@ -50,6 +50,24 @@ foreach ($downloaderSlugs as $slug) {
         </div>
     <?php endif; ?>
 
+    <?php if (isset($toolBySlug['video-clipper'])): ?>
+        <div class="toolbox-panel" id="toolbox-video-clipper" data-tool-panel="video-clipper" hidden>
+            <h3><?= e($toolTitle('video-clipper', 'Video Clipper')) ?></h3>
+            <p><?= e($toolDesc('video-clipper', 'Paste any video link, preview it, and split it into 10-second clips.')) ?></p>
+            <form id="clipForm">
+                <div class="mb-3">
+                    <label class="form-label" for="clipUrl">Video link</label>
+                    <input type="url" class="form-control" id="clipUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                </div>
+                <button type="submit" class="btn btn-emerald" id="clipSubmit">Fetch Video</button>
+                <p id="clipStatus" class="mt-3 mb-0" style="color:var(--silver);" role="status"></p>
+            </form>
+            <div id="clipPreview" class="mt-3"></div>
+            <div id="clipResult" class="mt-3"></div>
+            <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Note: videos up to 30 minutes can be clipped, and the video must be public. Clips stay available for a few hours, so download them soon after making them.</p>
+        </div>
+    <?php endif; ?>
+
     <?php if (isset($toolBySlug['qr-generator'])): ?>
         <div class="toolbox-panel" id="toolbox-qr-generator" data-tool-panel="qr-generator" hidden>
             <h3><?= e($toolTitle('qr-generator', 'QR Code Generator')) ?></h3>

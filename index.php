@@ -422,7 +422,7 @@ if ($projectJson === false) {
 <section class="py-5" id="tools">
     <div class="container">
         <h2 class="section-title text-center mb-2">Free <span class="accent">Tools</span></h2>
-        <p class="text-center section-lead mb-5">Free online tools and games. Video downloaders, QR codes, PDF tools, a name picker wheel, Flappy Bird and Tic-Tac-Toe. No sign up, just open and use.</p>
+        <p class="text-center section-lead mb-5">Free online tools and games. Video downloaders, a 10-second video clipper, QR codes, PDF tools, a name picker wheel, Flappy Bird and Tic-Tac-Toe. No sign up, just open and use.</p>
         <div class="tools-grid">
             <?php foreach ($tools as $tool): ?>
                 <article class="fp-card reveal">
