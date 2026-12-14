@@ -24,7 +24,7 @@ $admin = current_admin();
 $siteKeys    = ['site_title', 'site_tagline', 'seo_title', 'seo_description', 'seo_keywords'];
 $contactKeys = ['contact_email', 'contact_phone', 'contact_whatsapp', 'office_address', 'personal_address'];
 $socialKeys  = ['social_linkedin', 'social_facebook', 'social_instagram', 'social_tiktok', 'social_github', 'social_twitter'];
-$smtpKeys    = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_encryption', 'smtp_from_email', 'smtp_from_name'];
+$smtpKeys    = ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_encryption', 'smtp_from_email', 'smtp_from_name', 'resend_from_email'];
 
 $values = [];
 
@@ -34,6 +34,10 @@ foreach (array_merge($siteKeys, $contactKeys, $socialKeys, $smtpKeys) as $key) {
 
 $values['logo_path'] = (string) settings_get('logo_path', '');
 $smtpPassSaved       = (string) settings_get('smtp_pass', '') !== '';
+$resendKeySaved      = (string) settings_get('resend_api_key', '') !== '';
+if ($values['resend_from_email'] === '') {
+    $values['resend_from_email'] = 'onboarding@resend.dev';
+}
 
 $errors = [];
 $flash  = '';
@@ -100,7 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $values[$key] = trim($_POST[$key] ?? '');
         }
 
-        $smtpPassPosted = trim($_POST['smtp_pass'] ?? '');
+        $smtpPassPosted  = trim($_POST['smtp_pass'] ?? '');
+        $resendKeyPosted = trim($_POST['resend_api_key'] ?? '');
         $testEmail      = (($_POST['action'] ?? '') === 'test_email');
 
         if ($values['smtp_port'] !== '' && (preg_match('/^[0-9]+$/', $values['smtp_port']) !== 1 || (int) $values['smtp_port'] < 1 || (int) $values['smtp_port'] > 65535)) {
@@ -129,6 +134,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'smtp_encryption' => $values['smtp_encryption'],
                     'smtp_from_email' => $values['smtp_from_email'],
                     'smtp_from_name'  => $values['smtp_from_name'],
+                    'resend_api_key'  => $resendKeyPosted !== '' ? $resendKeyPosted : (string) settings_get('resend_api_key', ''),
+                    'resend_from_email' => $values['resend_from_email'],
                 ];
                 $test = send_email(
                     $testTo,
@@ -151,6 +158,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($smtpPassPosted !== '') {
                 settings_set('smtp_pass', $smtpPassPosted);
+            }
+
+            if ($resendKeyPosted !== '') {
+                settings_set('resend_api_key', $resendKeyPosted);
             }
 
             log_activity((int) $admin['id'], 'settings.smtp_updated', 'settings', null);
@@ -307,13 +318,23 @@ require __DIR__ . '/../includes/admin_header.php';
 
 <!-- (d) Email SMTP -->
 <div class="card shadow-sm mb-3">
-    <div class="card-header bg-white"><h2 class="h6 mb-0">Email (SMTP)</h2></div>
+    <div class="card-header bg-white"><h2 class="h6 mb-0">Email Settings</h2></div>
     <div class="card-body">
-        <p class="text-muted">Used to send contact form notifications. The password is never shown; leave it blank to keep the saved password. Leave the host empty to use the server mail transport instead.</p>
+        <p class="text-muted">Used to send contact form notifications. On Railway the Resend API key is the working option, because Railway blocks SMTP on Free, Trial and Hobby plans. When a Resend API key is saved, email is sent through Resend and the SMTP fields below are ignored. Secrets are never shown; leave them blank to keep the saved values.</p>
         <form method="post" action="/admin/settings.php" novalidate>
             <?= csrf_field() ?>
             <input type="hidden" name="section" value="smtp">
             <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="resend_api_key" class="form-label">Resend API Key</label>
+                    <input type="password" class="form-control" id="resend_api_key" name="resend_api_key" maxlength="255" value="" autocomplete="new-password" placeholder="<?= $resendKeySaved ? 'Saved. Leave blank to keep it.' : 'Paste the API key from resend.com' ?>">
+                    <div class="form-text">Free account at resend.com, then API Keys, Create API Key.</div>
+                </div>
+                <div class="col-md-6">
+                    <label for="resend_from_email" class="form-label">Resend From Email</label>
+                    <input type="email" class="form-control" id="resend_from_email" name="resend_from_email" maxlength="150" value="<?= e($values['resend_from_email']) ?>">
+                    <div class="form-text">Keep onboarding@resend.dev until your own domain is verified in Resend.</div>
+                </div>
                 <div class="col-md-6">
                     <label for="smtp_host" class="form-label">SMTP Host</label>
                     <input type="text" class="form-control" id="smtp_host" name="smtp_host" maxlength="255" value="<?= e($values['smtp_host']) ?>" placeholder="e.g. smtp.gmail.com">

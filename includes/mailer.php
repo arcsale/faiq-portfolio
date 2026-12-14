@@ -2,9 +2,11 @@
 /**
  * Faiq Imran Portfolio — Email sending.
  *
- * Sends through PHPMailer. When SMTP is configured in Admin Settings
- * (host, port, user, password, encryption) the mail goes through
- * that SMTP server. When no SMTP host is set, PHPMailer falls back
+ * When a Resend API key is configured in Admin Settings, mail goes
+ * through the Resend HTTPS API (port 443). That is the working route
+ * on Railway Free/Trial/Hobby plans, where outbound SMTP is blocked.
+ * Otherwise PHPMailer is used: SMTP when configured in Admin
+ * Settings (host, port, user, password, encryption), falling back
  * to the server mail transport (PHP mail()). When PHPMailer is not
  * installed at all, plain PHP mail() is used instead.
  *
@@ -102,11 +104,24 @@ function send_email(string $to, string $subject, string $textBody, ?string $html
 
     $smtpHost = trim((string) mailer_setting('smtp_host', '', $smtpOverrides));
 
+    // --- Resend HTTPS API: works where outbound SMTP is blocked. ---
+    $resendKey = trim((string) mailer_setting('resend_api_key', '', $smtpOverrides));
+    if ($resendKey !== '') {
+        $resendFrom = trim((string) mailer_setting('resend_from_email', 'onboarding@resend.dev', $smtpOverrides));
+        if ($resendFrom === '') {
+            $resendFrom = 'onboarding@resend.dev';
+        }
+        return send_email_resend($resendKey, $resendFrom, $fromName, $to, $subject, $textBody, $htmlBody);
+    }
+
     // --- PHPMailer is available: SMTP when configured, mail transport otherwise. ---
     if (mailer_load_phpmailer()) {
         try {
             $mail = new PHPMailer\PHPMailer\PHPMailer(true);
             $mail->CharSet = 'UTF-8';
+            // Never let a blocked mail server hang the contact form:
+            // fail within seconds and record the error instead.
+            $mail->Timeout = 10;
 
             if ($smtpHost !== '') {
                 $port = (int) mailer_setting('smtp_port', 587, $smtpOverrides);
@@ -182,6 +197,88 @@ function send_email(string $to, string $subject, string $textBody, ?string $html
     }
 
     return ['ok' => false, 'error' => 'PHP mail() could not send the email. Check that the server can send mail, or set up SMTP in Admin Settings.', 'transport' => 'PHP mail()'];
+}
+
+/**
+ * Send one email through the Resend HTTPS API.
+ *
+ * Uses a plain HTTPS POST (port 443), so it works on hosts that
+ * block outbound SMTP, such as Railway Free/Trial/Hobby plans.
+ * Without a verified sending domain, Resend only accepts the
+ * onboarding@resend.dev sender and delivery to the account
+ * owner's own email address, which is exactly what contact-form
+ * notifications need.
+ *
+ * @return array{ok: bool, error: string, transport: string}
+ */
+function send_email_resend(string $apiKey, string $fromEmail, string $fromName, string $to, string $subject, string $textBody, ?string $htmlBody): array
+{
+    $payload = [
+        'from'    => $fromName !== '' ? $fromName . ' <' . $fromEmail . '>' : $fromEmail,
+        'to'      => [$to],
+        'subject' => $subject,
+        'text'    => $textBody,
+    ];
+    if ($htmlBody !== null) {
+        $payload['html'] = $htmlBody;
+    }
+
+    $response = false;
+    $status = 0;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://api.resend.com/emails');
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode($payload),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 15,
+            CURLOPT_HTTPHEADER     => [
+                'Authorization: Bearer ' . $apiKey,
+                'Content-Type: application/json',
+            ],
+        ]);
+        $response = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+    } else {
+        $context = stream_context_create([
+            'http' => [
+                'method'        => 'POST',
+                'header'        => "Authorization: Bearer " . $apiKey . "\r\n"
+                    . "Content-Type: application/json\r\n",
+                'content'       => json_encode($payload),
+                'timeout'       => 15,
+                'ignore_errors' => true,
+            ],
+        ]);
+
+        $response = @file_get_contents('https://api.resend.com/emails', false, $context);
+        foreach (($http_response_header ?? []) as $headerLine) {
+            if (preg_match('#^HTTP/\S+\s+(\d+)#', $headerLine, $m)) {
+                $status = (int) $m[1];
+            }
+        }
+    }
+
+    if ($response !== false && ($status === 200 || $status === 201)) {
+        return ['ok' => true, 'error' => '', 'transport' => 'Resend API'];
+    }
+
+    $detail = '';
+    if ($response !== false) {
+        $decoded = json_decode($response, true);
+        if (is_array($decoded) && !empty($decoded['message'])) {
+            $detail = (string) $decoded['message'];
+        }
+    }
+    if ($detail === '') {
+        $detail = $status > 0
+            ? 'Resend API returned HTTP ' . $status . '.'
+            : 'Could not reach the Resend API.';
+    }
+
+    return ['ok' => false, 'error' => $detail, 'transport' => 'Resend API'];
 }
 
 /**

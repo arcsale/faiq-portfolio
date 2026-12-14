@@ -243,6 +243,8 @@ INSERT INTO settings (`key`, value) VALUES
     ('smtp_encryption', 'tls'),
     ('smtp_from_email', ''),
     ('smtp_from_name', 'Faiq Imran'),
+    ('resend_api_key', ''),
+    ('resend_from_email', 'onboarding@resend.dev'),
     ('seo_title', 'Faiq Imran | Full Stack Developer at Arcignite Solutions'),
     ('seo_description', 'Portfolio of Faiq Imran, a full stack developer from Jhang, Punjab. Websites, POS systems and business software, plus free online tools.'),
     ('seo_keywords', 'Faiq Imran, full stack developer, Jhang, Arcignite Solutions, ArcSale, web developer Pakistan')
