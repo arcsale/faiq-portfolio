@@ -134,6 +134,37 @@ function clip_valid_url(string $url): string
 }
 
 /**
+ * Which known platform a link belongs to: 'youtube', 'tiktok',
+ * 'instagram', or null for anything else. Used to check the link
+ * against the platform the visitor selected in the clipper.
+ */
+function clip_platform_of_url(string $url): ?string
+{
+    $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?? ''));
+    if ($host === 'youtu.be' || $host === 'youtube.com' || str_ends_with($host, '.youtube.com')
+        || $host === 'youtube-nocookie.com' || str_ends_with($host, '.youtube-nocookie.com')) {
+        return 'youtube';
+    }
+    if ($host === 'tiktok.com' || str_ends_with($host, '.tiktok.com')) {
+        return 'tiktok';
+    }
+    if ($host === 'instagram.com' || str_ends_with($host, '.instagram.com')) {
+        return 'instagram';
+    }
+    return null;
+}
+
+/**
+ * User-facing file name for clip number $n of $total, for example
+ * Part-01.mp4, or Part-101.mp4 when there are 100 or more parts.
+ */
+function clip_part_name(int $n, int $total): string
+{
+    $width = max(2, strlen((string) max(1, $total)));
+    return 'Part-' . str_pad((string) $n, $width, '0', STR_PAD_LEFT) . '.mp4';
+}
+
+/**
  * Start the background worker for a job. Mode is 'fetch' (download
  * the video from the link) or 'clip' (split the fetched video).
  * The URL travels base64-encoded so no shell quoting can break it.

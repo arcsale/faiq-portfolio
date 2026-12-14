@@ -65,4 +65,12 @@ if [ -n "$MYSQLHOST" ] && [ -d /var/www/html/migrations ]; then
   fi
 fi
 
+# POT token server for the Video Clipper (see Dockerfile). Runs in
+# the background on 127.0.0.1:4416 only. If it fails to start, the
+# site still boots; the clipper simply skips the POT fallback.
+if [ -f /opt/bgutil-pot/server/build/main.js ] && command -v node >/dev/null 2>&1; then
+  (cd /opt/bgutil-pot/server && nohup node build/main.js --port 4416 >>/tmp/bgutil-pot.log 2>&1 &) \
+    || echo "WARNING: POT token server could not be started."
+fi
+
 exec "$@"

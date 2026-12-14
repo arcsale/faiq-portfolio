@@ -390,7 +390,7 @@
             },
             {
                 keys: ["tool", "tools", "free tool", "free tools", "game", "games"],
-                reply: "Faiq offers 12 free tools and games on this website: YouTube downloader, Facebook downloader, Instagram downloader, TikTok downloader, Video Clipper, QR generator, PDF Converter, Password generator, Word counter, Select a Person, Flappy Bird, and Tic-Tac-Toe. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
+                reply: "Faiq offers 10 free tools and 3 free games on this website: YouTube downloader, Facebook downloader, Instagram downloader, TikTok downloader, Video Clipper, QR generator, PDF Converter, Password generator, Word counter, Select a Person, Flappy Bird, Tic-Tac-Toe, and Teen Goti. Try them on the <a href=\"/tools.php\">Free Tools page</a>."
             },
             {
                 keys: ["cv", "resume"],
@@ -1080,6 +1080,44 @@
         var clipTimer = null;
         var clipFailures = 0;
         var clipStartedAt = 0;
+        var clipPlatform = 'youtube';
+        var clipPlaceholders = {
+            youtube: 'https://www.youtube.com/watch?v=...',
+            tiktok: 'https://www.tiktok.com/@username/video/...',
+            instagram: 'https://www.instagram.com/reel/...',
+            other: 'Paste any public video link...'
+        };
+        var clipPlatformBtns = clipForm.querySelectorAll('.clip-platform');
+        function clipSetPlatform(platform) {
+            if (!clipPlaceholders[platform]) platform = 'other';
+            clipPlatform = platform;
+            clipUrl.placeholder = clipPlaceholders[platform];
+            clipPlatformBtns.forEach(function (btn) {
+                var active = btn.getAttribute('data-clip-platform') === platform;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+        }
+        function clipDetectPlatform(url) {
+            var host = '';
+            try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return null; }
+            if (host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')
+                || host === 'youtube-nocookie.com' || host.endsWith('.youtube-nocookie.com')) return 'youtube';
+            if (host === 'tiktok.com' || host.endsWith('.tiktok.com')) return 'tiktok';
+            if (host === 'instagram.com' || host.endsWith('.instagram.com')) return 'instagram';
+            return null;
+        }
+        clipPlatformBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                clipSetPlatform(btn.getAttribute('data-clip-platform'));
+                clipUrl.focus();
+            });
+        });
+        clipUrl.addEventListener('input', function () {
+            var detected = clipDetectPlatform(clipUrl.value.trim());
+            if (detected && detected !== clipPlatform) clipSetPlatform(detected);
+        });
+        clipSetPlatform('youtube');
 
         function clipFmtTime(sec) {
             sec = Math.max(0, Math.round(sec || 0));
@@ -1125,7 +1163,7 @@
         function clipShowClips(data) {
             var clips = data.clips || [];
             var html = '<div class="d-flex flex-wrap align-items-center gap-3 mb-3">'
-                + '<h3 class="h5 mb-0">' + clips.length + ' clip' + (clips.length === 1 ? '' : 's') + ' ready</h3>'
+                + '<h3 class="h5 mb-0">' + clips.length + ' part' + (clips.length === 1 ? '' : 's') + ' ready</h3>'
                 + '<a class="btn btn-emerald" href="/tools_api.php?action=clip_zip&job=' + encodeURIComponent(clipJob) + '">Download All (ZIP)</a>'
                 + '</div><div class="row g-3">';
             clips.forEach(function (clip) {
@@ -1133,10 +1171,10 @@
                     + '<video controls playsinline preload="none"'
                     + (clip.thumb ? ' poster="' + clipFileUrl(clip.thumb, false) + '"' : '')
                     + ' src="' + clipFileUrl(clip.file, false) + '" style="width:100%;max-height:260px;border-radius:8px;background:#000;"></video>'
-                    + '<div class="mt-2"><strong>Clip ' + clip.n + '</strong> <span style="color:var(--silver);">'
+                    + '<div class="mt-2"><strong>Part ' + clip.n + '</strong> <span style="color:var(--silver);">'
                     + clipFmtTime(clip.start) + '–' + clipFmtTime(clip.end)
                     + (clip.size ? ' · ' + clipFmtSize(clip.size) : '') + '</span></div>'
-                    + '<a class="btn btn-outline-emerald btn-sm w-100 mt-2" href="' + clipFileUrl(clip.file, true) + '">Download Clip ' + clip.n + '</a>'
+                    + '<a class="btn btn-outline-emerald btn-sm w-100 mt-2" href="' + clipFileUrl(clip.file, true) + '">Download Part ' + clip.n + '</a>'
                     + '</div></div>';
             });
             html += '</div>';
@@ -1234,7 +1272,8 @@
             clipResult.innerHTML = '';
             clipSubmit.disabled = true;
             clipStatus.textContent = 'Fetching the video, please wait...';
-            fetch('/tools_api.php?action=clip_start&url=' + encodeURIComponent(url))
+            fetch('/tools_api.php?action=clip_start&platform=' + encodeURIComponent(clipPlatform)
+                + '&url=' + encodeURIComponent(url))
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (!data.ok) {
@@ -1454,74 +1493,172 @@
         var flappyStatus = document.getElementById('flappyStatus');
         var flappyStartBtn = document.getElementById('flappyStart');
         var flappyFlapBtn = document.getElementById('flappyFlap');
+        var flappyOverlayBtn = document.getElementById('flappyOverlayBtn');
         var fBird, fPipes, fScore, fBest, fState, fRaf;
         var fFrame = 0;
+        var fGroundX = 0;
+        var fSpawnIn = 0;
+        // Normal difficulty tuning (was: gravity 0.5, flap -9,
+        // pipe speed 3, gap 150, spacing 285px, ceiling = death).
+        var F_GRAVITY = 0.38;
+        var F_FLAP = -7.6;
+        var F_GAP = 175;
+        var F_PIPE_W = 64;
+        var F_SPACING = 300;
+        function fSpeed() {
+            return Math.min(3.0, 2.2 + fScore * 0.03);
+        }
+        function fSyncOverlay() {
+            if (!flappyOverlayBtn) return;
+            if (fState === 'ready') {
+                flappyOverlayBtn.textContent = 'Start Game';
+                flappyOverlayBtn.hidden = false;
+            } else if (fState === 'over') {
+                flappyOverlayBtn.textContent = 'Play Again';
+                flappyOverlayBtn.hidden = false;
+            } else {
+                flappyOverlayBtn.hidden = true;
+            }
+        }
         try { fBest = parseInt(localStorage.getItem('flappyBest') || '0', 10) || 0; } catch (e) { fBest = 0; }
         function fReset() {
             fBird = { x: 80, y: FH / 2, v: 0, r: 16 };
             fPipes = [];
             fScore = 0;
+            fSpawnIn = 150;
             fState = 'ready';
+            fSyncOverlay();
             if (flappyScoreEl) flappyScoreEl.textContent = '0';
             if (flappyBestEl) flappyBestEl.textContent = String(fBest);
-            if (flappyStatus) flappyStatus.textContent = 'Tap Start, then tap the game or press Space to flap.';
+            if (flappyStatus) flappyStatus.textContent = 'Tap Start on the game, or tap the game or press Space to flap.';
         }
         function fDraw() {
             var sky = fctx.createLinearGradient(0, 0, 0, FH);
-            sky.addColorStop(0, '#7DD3FC');
-            sky.addColorStop(0.6, '#BAE6FD');
-            sky.addColorStop(1, '#E0F2FE');
+            sky.addColorStop(0, '#38BDF8');
+            sky.addColorStop(0.45, '#7DD3FC');
+            sky.addColorStop(0.78, '#BAE6FD');
+            sky.addColorStop(1, '#FEF3C7');
             fctx.fillStyle = sky;
             fctx.fillRect(0, 0, FW, FH);
-            fctx.fillStyle = '#FDE68A';
+            // Sun with soft glow
+            var sunGlow = fctx.createRadialGradient(FW - 62, 58, 8, FW - 62, 58, 62);
+            sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.85)');
+            sunGlow.addColorStop(0.45, 'rgba(253, 230, 138, 0.35)');
+            sunGlow.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            fctx.fillStyle = sunGlow;
+            fctx.fillRect(FW - 130, 0, 130, 130);
+            fctx.fillStyle = '#FDE047';
             fctx.beginPath();
-            fctx.arc(FW - 62, 58, 26, 0, Math.PI * 2);
+            fctx.arc(FW - 62, 58, 25, 0, Math.PI * 2);
             fctx.fill();
-            fctx.fillStyle = 'rgba(253, 230, 138, 0.35)';
+            fctx.fillStyle = '#FEF08A';
             fctx.beginPath();
-            fctx.arc(FW - 62, 58, 38, 0, Math.PI * 2);
+            fctx.arc(FW - 68, 52, 17, 0, Math.PI * 2);
             fctx.fill();
-            fctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-            var clouds = [[60, 90], [240, 150], [120, 210]];
-            clouds.forEach(function (c, ci) {
-                var cxp = (((c[0] - fFrame * 0.4 - ci * 130) % (FW + 160)) + FW + 160) % (FW + 160) - 80;
+            // Two cloud layers, far layer slower (parallax)
+            function fCloud(cx, cy, scale, alpha) {
+                fctx.fillStyle = 'rgba(255, 255, 255, ' + alpha + ')';
                 fctx.beginPath();
-                fctx.ellipse(cxp, c[1], 34, 14, 0, 0, Math.PI * 2);
-                fctx.ellipse(cxp + 22, c[1] + 4, 24, 11, 0, 0, Math.PI * 2);
-                fctx.ellipse(cxp - 22, c[1] + 5, 22, 10, 0, 0, Math.PI * 2);
+                fctx.ellipse(cx, cy, 34 * scale, 14 * scale, 0, 0, Math.PI * 2);
+                fctx.ellipse(cx + 22 * scale, cy + 4 * scale, 24 * scale, 11 * scale, 0, 0, Math.PI * 2);
+                fctx.ellipse(cx - 22 * scale, cy + 5 * scale, 22 * scale, 10 * scale, 0, 0, Math.PI * 2);
                 fctx.fill();
+            }
+            [[40, 70], [230, 115], [330, 55]].forEach(function (c, ci) {
+                var cxp = (((c[0] - fFrame * 0.18 - ci * 170) % (FW + 180)) + FW + 180) % (FW + 180) - 90;
+                fCloud(cxp, c[1], 0.75, 0.55);
             });
-            fctx.fillStyle = '#86EFAC';
-            fctx.beginPath();
-            fctx.arc(70, FH - 24, 120, Math.PI, 0);
-            fctx.fill();
-            fctx.beginPath();
-            fctx.arc(FW - 60, FH - 24, 150, Math.PI, 0);
-            fctx.fill();
+            [[60, 150], [260, 195], [140, 250]].forEach(function (c, ci) {
+                var cxp = (((c[0] - fFrame * 0.45 - ci * 140) % (FW + 180)) + FW + 180) % (FW + 180) - 90;
+                fCloud(cxp, c[1], 1.05, 0.92);
+            });
+            // Distant hills, two parallax layers
+            function fHills(offset, baseY, amp, color) {
+                fctx.fillStyle = color;
+                fctx.beginPath();
+                fctx.moveTo(0, FH - 24);
+                for (var x = 0; x <= FW; x += 8) {
+                    var y = baseY - Math.abs(Math.sin((x + offset) * 0.011)) * amp
+                        - Math.sin((x + offset) * 0.004) * amp * 0.4;
+                    fctx.lineTo(x, y);
+                }
+                fctx.lineTo(FW, FH - 24);
+                fctx.closePath();
+                fctx.fill();
+            }
+            fHills(fFrame * 0.35, FH - 70, 62, 'rgba(134, 239, 172, 0.65)');
+            fHills(fFrame * 0.7 + 220, FH - 40, 44, 'rgba(74, 222, 128, 0.8)');
+            // Pipes with gradient shading, highlight and caps
             fPipes.forEach(function (p) {
-                fctx.fillStyle = '#22C55E';
-                fctx.strokeStyle = '#14532D';
-                fctx.lineWidth = 2;
-                fctx.fillRect(p.x, 0, 64, p.top);
-                fctx.strokeRect(p.x, 0, 64, p.top);
-                fctx.fillRect(p.x, p.top + 150, 64, FH - p.top - 150);
-                fctx.strokeRect(p.x, p.top + 150, 64, FH - p.top - 150);
-                fctx.fillStyle = '#86EFAC';
-                fctx.fillRect(p.x + 8, 0, 10, p.top);
-                fctx.fillRect(p.x + 8, p.top + 150, 10, FH - p.top - 150);
-                fctx.fillStyle = '#16A34A';
-                fctx.fillRect(p.x - 3, p.top - 20, 70, 20);
-                fctx.strokeRect(p.x - 3, p.top - 20, 70, 20);
-                fctx.fillRect(p.x - 3, p.top + 150, 70, 20);
-                fctx.strokeRect(p.x - 3, p.top + 150, 70, 20);
+                function fPipeBody(x, y, w, h) {
+                    if (h <= 0) return;
+                    var grad = fctx.createLinearGradient(x, 0, x + w, 0);
+                    grad.addColorStop(0, '#15803D');
+                    grad.addColorStop(0.22, '#22C55E');
+                    grad.addColorStop(0.42, '#86EFAC');
+                    grad.addColorStop(0.62, '#22C55E');
+                    grad.addColorStop(1, '#166534');
+                    fctx.fillStyle = grad;
+                    fctx.fillRect(x, y, w, h);
+                    fctx.strokeStyle = '#14532D';
+                    fctx.lineWidth = 2;
+                    fctx.strokeRect(x, y, w, h);
+                }
+                function fPipeCap(x, y) {
+                    var grad = fctx.createLinearGradient(x, 0, x + F_PIPE_W + 6, 0);
+                    grad.addColorStop(0, '#166534');
+                    grad.addColorStop(0.25, '#16A34A');
+                    grad.addColorStop(0.45, '#4ADE80');
+                    grad.addColorStop(1, '#14532D');
+                    fctx.fillStyle = grad;
+                    fctx.fillRect(x, y, F_PIPE_W + 6, 24);
+                    fctx.strokeStyle = '#14532D';
+                    fctx.lineWidth = 2;
+                    fctx.strokeRect(x, y, F_PIPE_W + 6, 24);
+                    fctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                    fctx.fillRect(x + 10, y + 3, 8, 18);
+                }
+                fctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+                fctx.fillRect(p.x + 6, 0, F_PIPE_W, p.top);
+                fctx.fillRect(p.x + 6, p.top + F_GAP, F_PIPE_W, FH - p.top - F_GAP);
+                fPipeBody(p.x, -2, F_PIPE_W, p.top - 22);
+                fPipeBody(p.x, p.top + F_GAP + 24, F_PIPE_W, FH - p.top - F_GAP - 24);
+                fPipeCap(p.x - 3, p.top - 24);
+                fPipeCap(p.x - 3, p.top + F_GAP);
             });
-            fctx.fillStyle = '#22C55E';
+            // Ground: grass strip with moving stripes over soil
+            fctx.fillStyle = '#16A34A';
             fctx.fillRect(0, FH - 24, FW, 10);
-            fctx.fillStyle = '#92400E';
+            fctx.fillStyle = '#4ADE80';
+            for (var gx = -(fGroundX % 36); gx < FW; gx += 36) {
+                fctx.beginPath();
+                fctx.moveTo(gx, FH - 14);
+                fctx.lineTo(gx + 14, FH - 24);
+                fctx.lineTo(gx + 26, FH - 24);
+                fctx.lineTo(gx + 12, FH - 14);
+                fctx.closePath();
+                fctx.fill();
+            }
+            var soil = fctx.createLinearGradient(0, FH - 14, 0, FH);
+            soil.addColorStop(0, '#B45309');
+            soil.addColorStop(1, '#78350F');
+            fctx.fillStyle = soil;
             fctx.fillRect(0, FH - 14, FW, 14);
+            fctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            for (var dx = -(fGroundX % 48) + 10; dx < FW; dx += 48) {
+                fctx.beginPath();
+                fctx.ellipse(dx, FH - 6, 7, 2.4, 0, 0, Math.PI * 2);
+                fctx.fill();
+            }
+            // Soft bird shadow on the ground
+            var shadowScale = Math.max(0.35, 1 - (FH - 24 - fBird.y) / 620);
+            fctx.fillStyle = 'rgba(15, 23, 42, ' + (0.22 * shadowScale).toFixed(3) + ')';
+            fctx.beginPath();
+            fctx.ellipse(fBird.x + 4, FH - 19, 20 * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2);
+            fctx.fill();
             // Bird: proper bird with oval body, tail, big flapping wing, two-part beak
-            var tilt = Math.max(-0.45, Math.min(0.7, fBird.v * 0.045));
-            var wing = Math.sin(fFrame * 0.9) * 0.5 - Math.max(0, -fBird.v) * 0.035;
+            var tilt = Math.max(-0.4, Math.min(0.65, fBird.v * 0.05));
+            var wing = Math.sin(fFrame * 0.85) * 0.55 - Math.max(0, -fBird.v) * 0.045;
             fctx.save();
             fctx.translate(fBird.x, fBird.y);
             fctx.rotate(tilt);
@@ -1538,27 +1675,38 @@
             fctx.lineTo(-27, -2);
             fctx.closePath();
             fctx.fill();
-            fctx.fillStyle = '#FACC15';
+            var bodyGrad = fctx.createRadialGradient(-5, -7, 4, 0, 0, 22);
+            bodyGrad.addColorStop(0, '#FDE68A');
+            bodyGrad.addColorStop(0.55, '#FACC15');
+            bodyGrad.addColorStop(1, '#EAB308');
+            fctx.fillStyle = bodyGrad;
             fctx.beginPath();
             fctx.ellipse(0, 0, 20, 16, 0, 0, Math.PI * 2);
             fctx.fill();
-            fctx.fillStyle = '#FDE68A';
+            fctx.fillStyle = '#FEF3C7';
             fctx.beginPath();
             fctx.ellipse(-2, 7, 12, 8, 0, 0, Math.PI * 2);
             fctx.fill();
             fctx.save();
             fctx.translate(-4, 2);
             fctx.rotate(wing);
-            fctx.fillStyle = '#F59E0B';
+            var wingGrad = fctx.createLinearGradient(-16, -8, 8, 8);
+            wingGrad.addColorStop(0, '#FBBF24');
+            wingGrad.addColorStop(1, '#D97706');
+            fctx.fillStyle = wingGrad;
             fctx.beginPath();
             fctx.ellipse(-4, 0, 13, 8, -0.3, 0, Math.PI * 2);
             fctx.fill();
-            fctx.strokeStyle = '#D97706';
+            fctx.strokeStyle = '#B45309';
             fctx.lineWidth = 1.5;
             fctx.beginPath();
             fctx.ellipse(-4, 0, 13, 8, -0.3, 0, Math.PI * 2);
             fctx.stroke();
             fctx.restore();
+            fctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
+            fctx.beginPath();
+            fctx.ellipse(9, 3, 5, 3.4, 0, 0, Math.PI * 2);
+            fctx.fill();
             fctx.fillStyle = '#EA580C';
             fctx.beginPath();
             fctx.moveTo(16, -4);
@@ -1594,69 +1742,90 @@
             fctx.lineTo(3, -21);
             fctx.stroke();
             fctx.restore();
-            if (fState === 'playing') {
-                fctx.font = 'bold 40px sans-serif';
+            if (fState === 'playing' || fState === 'ready') {
+                var scoreText = String(fScore);
+                fctx.font = 'bold 38px sans-serif';
+                var pillW = Math.max(58, fctx.measureText(scoreText).width + 34);
+                fctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+                fctx.beginPath();
+                if (fctx.roundRect) fctx.roundRect(FW / 2 - pillW / 2, 16, pillW, 52, 26);
+                else fctx.rect(FW / 2 - pillW / 2, 16, pillW, 52);
+                fctx.fill();
                 fctx.textAlign = 'center';
                 fctx.lineWidth = 5;
                 fctx.strokeStyle = '#0F172A';
-                fctx.strokeText(String(fScore), FW / 2, 56);
+                fctx.strokeText(scoreText, FW / 2, 55);
                 fctx.fillStyle = '#FFFFFF';
-                fctx.fillText(String(fScore), FW / 2, 56);
+                fctx.fillText(scoreText, FW / 2, 55);
             }
             if (fState === 'ready') {
-                fctx.fillStyle = '#0F172A';
-                fctx.font = 'bold 22px sans-serif';
+                fctx.font = 'bold 24px sans-serif';
                 fctx.textAlign = 'center';
-                fctx.fillText('Tap Start to play', FW / 2, FH / 2 - 60);
+                fctx.lineWidth = 5;
+                fctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+                fctx.strokeText('Flappy Bird', FW / 2, FH / 2 - 86);
+                fctx.fillStyle = '#FFFFFF';
+                fctx.fillText('Flappy Bird', FW / 2, FH / 2 - 86);
+                fctx.font = '600 15px sans-serif';
+                fctx.lineWidth = 4;
+                fctx.strokeText('Tap Start, tap the game, or press Space', FW / 2, FH / 2 - 58);
+                fctx.fillStyle = '#DBEAFE';
+                fctx.fillText('Tap Start, tap the game, or press Space', FW / 2, FH / 2 - 58);
             }
             if (fState === 'over') {
                 fctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
                 fctx.fillRect(0, 0, FW, FH);
                 fctx.fillStyle = '#FFFFFF';
-                fctx.font = 'bold 30px sans-serif';
+                fctx.font = 'bold 32px sans-serif';
                 fctx.textAlign = 'center';
-                fctx.fillText('Game Over', FW / 2, FH / 2 - 30);
-                fctx.font = 'bold 19px sans-serif';
-                fctx.fillText('Score: ' + fScore + '   Best: ' + fBest, FW / 2, FH / 2 + 6);
-                fctx.font = '16px sans-serif';
-                fctx.fillStyle = '#DBEAFE';
-                fctx.fillText('Tap Start to play again', FW / 2, FH / 2 + 38);
+                fctx.fillText('Game Over', FW / 2, FH / 2 - 64);
+                fctx.font = 'bold 20px sans-serif';
+                fctx.fillText('Score: ' + fScore + '   Best: ' + fBest, FW / 2, FH / 2 - 28);
             }
         }
         function fFlap() {
-            if (fState === 'playing') { fBird.v = -9; gameSound('flap'); }
+            if (fState === 'playing') { fBird.v = F_FLAP; gameSound('flap'); }
         }
         function fLoop() {
             if (fState === 'ready') {
                 fFrame += 1;
+                fGroundX += 1.1;
                 fBird.y = 260 + Math.sin(fFrame * 0.08) * 10;
                 fDraw();
                 fRaf = requestAnimationFrame(fLoop);
                 return;
             }
             if (fState !== 'playing') { fDraw(); return; }
-            fBird.v += 0.5;
+            fBird.v = Math.min(11, fBird.v + F_GRAVITY);
             fBird.y += fBird.v;
+            if (fBird.y < fBird.r) { fBird.y = fBird.r; fBird.v = Math.max(fBird.v, 0); }
             fFrame += 1;
-            if (fFrame % 95 === 0) {
-                var top = 40 + Math.random() * (FH - 260);
-                fPipes.push({ x: FW, top: top, scored: false });
+            var speed = fSpeed();
+            fGroundX += speed;
+            fSpawnIn -= speed;
+            if (fSpawnIn <= 0) {
+                var top = 46 + Math.random() * (FH - 24 - F_GAP - 92);
+                fPipes.push({ x: FW + 10, top: top, scored: false });
+                fSpawnIn = F_SPACING;
             }
-            fPipes.forEach(function (p) { p.x -= 3; });
+            fPipes.forEach(function (p) { p.x -= speed; });
             if (fPipes.length && fPipes[0].x < -70) fPipes.shift();
             fPipes.forEach(function (p) {
-                if (!p.scored && p.x + 64 < fBird.x - fBird.r) {
+                if (!p.scored && p.x + F_PIPE_W < fBird.x - fBird.r) {
                     p.scored = true;
                     fScore += 1;
                     gameSound('score');
                     if (flappyScoreEl) flappyScoreEl.textContent = String(fScore);
                 }
             });
-            var hit = fBird.y + fBird.r >= FH - 24 || fBird.y - fBird.r <= 0;
+            // Forgiving collision circle, a little smaller than the
+            // drawn bird, so near misses do not end the game.
+            var hitR = fBird.r - 2;
+            var hit = fBird.y + hitR >= FH - 24;
             if (!hit) {
                 fPipes.forEach(function (p) {
-                    var inX = fBird.x + fBird.r > p.x && fBird.x - fBird.r < p.x + 64;
-                    var inGap = fBird.y - fBird.r > p.top && fBird.y + fBird.r < p.top + 150;
+                    var inX = fBird.x + hitR > p.x - 3 && fBird.x - hitR < p.x + F_PIPE_W + 3;
+                    var inGap = fBird.y - hitR > p.top && fBird.y + hitR < p.top + F_GAP;
                     if (inX && !inGap) hit = true;
                 });
             }
@@ -1668,7 +1837,8 @@
                     if (flappyBestEl) flappyBestEl.textContent = String(fBest);
                 }
                 gameSound('hit');
-                if (flappyStatus) flappyStatus.textContent = 'Game over! Tap Start to play again.';
+                fSyncOverlay();
+                if (flappyStatus) flappyStatus.textContent = 'Game over! Tap Play Again on the game.';
                 fDraw();
                 return;
             }
@@ -1676,10 +1846,24 @@
             fRaf = requestAnimationFrame(fLoop);
         }
         function fStart() {
+            var rect = flappyCanvas.getBoundingClientRect();
+            if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                // Started from the button below the game while it is
+                // partly off-screen: bring the game into view first,
+                // then begin, so the bird never dies unseen.
+                flappyCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(fBegin, 420);
+                return;
+            }
+            fBegin();
+        }
+        function fBegin() {
             cancelAnimationFrame(fRaf);
             fReset();
             fFrame = 0;
             fState = 'playing';
+            fSyncOverlay();
+            fBird.v = F_FLAP;
             gameSound('click');
             if (flappyStatus) flappyStatus.textContent = 'Tap the game or press Space to flap.';
             fLoop();
@@ -1688,14 +1872,22 @@
         fDraw();
         fLoop();
         if (flappyStartBtn) flappyStartBtn.addEventListener('click', fStart);
-        if (flappyFlapBtn) flappyFlapBtn.addEventListener('click', fFlap);
-        flappyCanvas.addEventListener('pointerdown', function () {
+        if (flappyOverlayBtn) flappyOverlayBtn.addEventListener('click', fStart);
+        if (flappyFlapBtn) flappyFlapBtn.addEventListener('click', function () {
             if (fState === 'playing') fFlap();
+            else fStart();
+        });
+        flappyCanvas.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            if (fState === 'playing') fFlap();
+            else fStart();
         });
         document.addEventListener('keydown', function (e) {
             if (e.code === 'Space' && flappyCanvas.offsetParent !== null) {
                 e.preventDefault();
+                if (e.repeat) return;
                 if (fState === 'playing') fFlap();
+                else fStart();
             }
         });
     }
@@ -1824,6 +2016,336 @@
         tttRender();
     }
 
+    // ---- Teen Goti (Three Men's Morris) ----
+    var gotiCanvas = document.getElementById('gotiCanvas');
+    if (gotiCanvas) {
+        var gctx = gotiCanvas.getContext('2d');
+        var GW = gotiCanvas.width, GH = gotiCanvas.height;
+        var gotiStatus = document.getElementById('gotiStatus');
+        var gotiModeCpu = document.getElementById('gotiModeCpu');
+        var gotiModeFriend = document.getElementById('gotiModeFriend');
+        var gotiRestart = document.getElementById('gotiRestart');
+        var gotiScoreEls = {
+            A: document.getElementById('gotiScoreA'),
+            B: document.getElementById('gotiScoreB'),
+            D: document.getElementById('gotiScoreD')
+        };
+        var gotiLabelA = document.getElementById('gotiLabelA');
+        var gotiLabelB = document.getElementById('gotiLabelB');
+        var G_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        var G_ADJ = {
+            0:[1,3,4], 1:[0,2,4], 2:[1,4,5],
+            3:[0,4,6], 4:[0,1,2,3,5,6,7,8], 5:[2,4,8],
+            6:[3,4,7], 7:[4,6,8], 8:[4,5,7]
+        };
+        var gBoard, gTurn, gPlaced, gSelected, gOver, gWinLine, gMoveCount;
+        var gMode = 'cpu';
+        var gScores = { A: 0, B: 0, D: 0 };
+        var gCpuTimer = null;
+
+        function gPoint(i) {
+            var pad = 62, step = (GW - pad * 2) / 2;
+            return { x: pad + (i % 3) * step, y: pad + Math.floor(i / 3) * step };
+        }
+        function gWinner(board) {
+            for (var i = 0; i < G_LINES.length; i++) {
+                var l = G_LINES[i];
+                if (board[l[0]] && board[l[0]] === board[l[1]] && board[l[1]] === board[l[2]]) {
+                    return { player: board[l[0]], line: l };
+                }
+            }
+            return null;
+        }
+        function gLegalMoves(board, player, placed) {
+            var moves = [];
+            var i, j;
+            if (placed[player] < 3) {
+                for (i = 0; i < 9; i++) {
+                    if (!board[i]) moves.push({ from: -1, to: i });
+                }
+            } else {
+                for (i = 0; i < 9; i++) {
+                    if (board[i] !== player) continue;
+                    for (j = 0; j < G_ADJ[i].length; j++) {
+                        if (!board[G_ADJ[i][j]]) moves.push({ from: i, to: G_ADJ[i][j] });
+                    }
+                }
+            }
+            return moves;
+        }
+        function gApply(board, placed, player, move) {
+            var next = board.slice();
+            var nextPlaced = { A: placed.A, B: placed.B };
+            if (move.from >= 0) next[move.from] = '';
+            else nextPlaced[player]++;
+            next[move.to] = player;
+            return { board: next, placed: nextPlaced };
+        }
+        function gPick(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+        function gAiMove(board, placed) {
+            var moves = gLegalMoves(board, 'B', placed);
+            if (!moves.length) return null;
+            var i, after;
+            // Take a winning move.
+            for (i = 0; i < moves.length; i++) {
+                after = gApply(board, placed, 'B', moves[i]);
+                if (gWinner(after.board)) return moves[i];
+            }
+            // Block the opponent's winning move (most of the time,
+            // so the computer stays beatable and fun).
+            if (Math.random() < 0.85) {
+                var oppMoves = gLegalMoves(board, 'A', placed);
+                var threats = [];
+                for (i = 0; i < oppMoves.length; i++) {
+                    after = gApply(board, placed, 'A', oppMoves[i]);
+                    if (gWinner(after.board)) threats.push(oppMoves[i].to);
+                }
+                if (threats.length) {
+                    var blocks = moves.filter(function (m) { return threats.indexOf(m.to) !== -1; });
+                    if (blocks.length) return gPick(blocks);
+                }
+            }
+            // Prefer the centre, then corners, then anything.
+            var centre = moves.filter(function (m) { return m.to === 4; });
+            if (centre.length && Math.random() < 0.8) return gPick(centre);
+            var corners = moves.filter(function (m) { return [0,2,6,8].indexOf(m.to) !== -1; });
+            if (corners.length && Math.random() < 0.65) return gPick(corners);
+            return gPick(moves);
+        }
+        function gPhase() {
+            return (gPlaced.A < 3 || gPlaced.B < 3) ? 'placing' : 'moving';
+        }
+        function gNames() {
+            return gMode === 'cpu'
+                ? { A: 'You', B: 'Computer' }
+                : { A: 'Emerald', B: 'Red' };
+        }
+        function gStatusText() {
+            var names = gNames();
+            if (gOver === 'draw') return 'Draw! 30 moves passed without a winner.';
+            if (gOver) return names[gOver] + (gOver === 'A' && gMode === 'cpu' ? ' win!' : ' wins!');
+            var phase = gPhase();
+            if (gMode === 'cpu' && gTurn === 'B') return 'Computer is thinking...';
+            var who = gMode === 'cpu' ? 'Your turn' : names[gTurn] + ' turn';
+            if (phase === 'placing') return who + '. Place a piece (' + gPlaced[gTurn] + ' of 3 placed).';
+            return who + '. ' + (gSelected >= 0 ? 'Tap a highlighted point to move.' : 'Tap one of your pieces to move it.');
+        }
+        function gDraw() {
+            var bg = gctx.createLinearGradient(0, 0, 0, GH);
+            bg.addColorStop(0, '#13233F');
+            bg.addColorStop(1, '#0F172A');
+            gctx.fillStyle = bg;
+            gctx.fillRect(0, 0, GW, GH);
+            var glow = gctx.createRadialGradient(GW/2, GH/2, 30, GW/2, GH/2, 260);
+            glow.addColorStop(0, 'rgba(16, 185, 129, 0.20)');
+            glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+            gctx.fillStyle = glow;
+            gctx.fillRect(0, 0, GW, GH);
+            // Board lines
+            gctx.strokeStyle = 'rgba(219, 234, 254, 0.85)';
+            gctx.lineWidth = 4;
+            gctx.lineCap = 'round';
+            G_LINES.forEach(function (l) {
+                var a = gPoint(l[0]), b = gPoint(l[2]);
+                gctx.beginPath();
+                gctx.moveTo(a.x, a.y);
+                gctx.lineTo(b.x, b.y);
+                gctx.stroke();
+            });
+            // Winning line glow
+            if (gWinLine) {
+                var wa = gPoint(gWinLine[0]), wb = gPoint(gWinLine[2]);
+                gctx.save();
+                gctx.strokeStyle = '#34D399';
+                gctx.lineWidth = 10;
+                gctx.shadowColor = '#10B981';
+                gctx.shadowBlur = 22;
+                gctx.beginPath();
+                gctx.moveTo(wa.x, wa.y);
+                gctx.lineTo(wb.x, wb.y);
+                gctx.stroke();
+                gctx.restore();
+            }
+            // Valid move hints
+            var hints = [];
+            if (!gOver && !(gMode === 'cpu' && gTurn === 'B')) {
+                if (gPhase() === 'placing') {
+                    hints = gLegalMoves(gBoard, gTurn, gPlaced).map(function (m) { return m.to; });
+                } else if (gSelected >= 0) {
+                    hints = G_ADJ[gSelected].filter(function (i) { return !gBoard[i]; });
+                }
+            }
+            for (var i = 0; i < 9; i++) {
+                var p = gPoint(i);
+                if (!gBoard[i]) {
+                    gctx.fillStyle = '#DBEAFE';
+                    gctx.beginPath();
+                    gctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+                    gctx.fill();
+                    gctx.strokeStyle = '#0F172A';
+                    gctx.lineWidth = 2;
+                    gctx.stroke();
+                }
+                if (hints.indexOf(i) !== -1) {
+                    gctx.strokeStyle = 'rgba(52, 211, 153, 0.95)';
+                    gctx.lineWidth = 3;
+                    gctx.beginPath();
+                    gctx.arc(p.x, p.y, 17, 0, Math.PI * 2);
+                    gctx.stroke();
+                    gctx.fillStyle = 'rgba(52, 211, 153, 0.30)';
+                    gctx.beginPath();
+                    gctx.arc(p.x, p.y, 17, 0, Math.PI * 2);
+                    gctx.fill();
+                }
+            }
+            // Pieces
+            for (var j = 0; j < 9; j++) {
+                if (!gBoard[j]) continue;
+                var q = gPoint(j);
+                var isA = gBoard[j] === 'A';
+                if (j === gSelected) {
+                    gctx.strokeStyle = '#FDE047';
+                    gctx.lineWidth = 4;
+                    gctx.beginPath();
+                    gctx.arc(q.x, q.y, 34, 0, Math.PI * 2);
+                    gctx.stroke();
+                }
+                gctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+                gctx.beginPath();
+                gctx.ellipse(q.x, q.y + 5, 27, 24, 0, 0, Math.PI * 2);
+                gctx.fill();
+                var grad = gctx.createRadialGradient(q.x - 9, q.y - 10, 4, q.x, q.y, 30);
+                if (isA) {
+                    grad.addColorStop(0, '#6EE7B7');
+                    grad.addColorStop(0.55, '#10B981');
+                    grad.addColorStop(1, '#047857');
+                } else {
+                    grad.addColorStop(0, '#FCA5A5');
+                    grad.addColorStop(0.55, '#EF4444');
+                    grad.addColorStop(1, '#991B1B');
+                }
+                gctx.fillStyle = grad;
+                gctx.beginPath();
+                gctx.arc(q.x, q.y, 27, 0, Math.PI * 2);
+                gctx.fill();
+                gctx.strokeStyle = isA ? '#064E3B' : '#7F1D1D';
+                gctx.lineWidth = 2.5;
+                gctx.stroke();
+                gctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                gctx.beginPath();
+                gctx.arc(q.x, q.y, 6, 0, Math.PI * 2);
+                gctx.fill();
+            }
+        }
+        function gRender() {
+            gDraw();
+            if (gotiStatus) gotiStatus.textContent = gStatusText();
+            if (gotiScoreEls.A) gotiScoreEls.A.textContent = String(gScores.A);
+            if (gotiScoreEls.B) gotiScoreEls.B.textContent = String(gScores.B);
+            if (gotiScoreEls.D) gotiScoreEls.D.textContent = String(gScores.D);
+            var names = gNames();
+            if (gotiLabelA) gotiLabelA.textContent = names.A;
+            if (gotiLabelB) gotiLabelB.textContent = names.B;
+        }
+        function gFinish(result) {
+            if (result === 'draw') {
+                gOver = 'draw';
+                gScores.D++;
+                gameSound('draw');
+            } else {
+                gOver = result.player;
+                gWinLine = result.line;
+                gScores[result.player]++;
+                gameSound('win');
+            }
+            gSelected = -1;
+            gRender();
+        }
+        function gDoMove(move) {
+            var wasPlacing = gPhase() === 'placing';
+            var after = gApply(gBoard, gPlaced, gTurn, move);
+            gBoard = after.board;
+            gPlaced = after.placed;
+            gSelected = -1;
+            gameSound('click');
+            var result = gWinner(gBoard);
+            if (result) { gFinish(result); return; }
+            if (!wasPlacing) {
+                gMoveCount++;
+                if (gMoveCount >= 30) { gFinish('draw'); return; }
+            }
+            gTurn = gTurn === 'A' ? 'B' : 'A';
+            gRender();
+            if (gMode === 'cpu' && gTurn === 'B' && !gOver) {
+                gCpuTimer = setTimeout(function () {
+                    var ai = gAiMove(gBoard, gPlaced);
+                    if (ai) gDoMove(ai);
+                }, 550);
+            }
+        }
+        function gTap(i) {
+            if (gOver) return;
+            if (gMode === 'cpu' && gTurn === 'B') return;
+            if (gPhase() === 'placing') {
+                if (gBoard[i]) { gameSound('tick'); return; }
+                gDoMove({ from: -1, to: i });
+                return;
+            }
+            if (gBoard[i] === gTurn) {
+                gSelected = gSelected === i ? -1 : i;
+                gameSound('tick');
+                gRender();
+                return;
+            }
+            if (gSelected >= 0 && !gBoard[i] && G_ADJ[gSelected].indexOf(i) !== -1) {
+                gDoMove({ from: gSelected, to: i });
+                return;
+            }
+            gameSound('tick');
+        }
+        function gNewGame() {
+            if (gCpuTimer) clearTimeout(gCpuTimer);
+            gBoard = ['', '', '', '', '', '', '', '', ''];
+            gTurn = 'A';
+            gPlaced = { A: 0, B: 0 };
+            gSelected = -1;
+            gOver = null;
+            gWinLine = null;
+            gMoveCount = 0;
+            gRender();
+        }
+        function gSetMode(mode) {
+            gMode = mode;
+            if (gotiModeCpu) gotiModeCpu.className = 'btn btn-sm ' + (mode === 'cpu' ? 'btn-emerald' : 'btn-outline-emerald');
+            if (gotiModeFriend) gotiModeFriend.className = 'btn btn-sm ' + (mode === 'friend' ? 'btn-emerald' : 'btn-outline-emerald');
+            gNewGame();
+        }
+        gotiCanvas.addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            var rect = gotiCanvas.getBoundingClientRect();
+            var x = (e.clientX - rect.left) * (GW / rect.width);
+            var y = (e.clientY - rect.top) * (GH / rect.height);
+            var best = -1, bestDist = 52;
+            for (var i = 0; i < 9; i++) {
+                var p = gPoint(i);
+                var dist = Math.hypot(x - p.x, y - p.y);
+                if (dist < bestDist) { bestDist = dist; best = i; }
+            }
+            if (best >= 0) gTap(best);
+        });
+        if (gotiModeCpu) gotiModeCpu.addEventListener('click', function () { gSetMode('cpu'); });
+        if (gotiModeFriend) gotiModeFriend.addEventListener('click', function () { gSetMode('friend'); });
+        if (gotiRestart) gotiRestart.addEventListener('click', gNewGame);
+        // Small test hook for local logic checks.
+        window.__teenGotiTest = {
+            winner: gWinner, legalMoves: gLegalMoves, apply: gApply, aiMove: gAiMove,
+            lines: G_LINES, adjacent: G_ADJ
+        };
+        gNewGame();
+    }
+
     // ==================== HOME PAGE (preview parity) ====================
 
     // ---- Skills filter ----
@@ -1928,6 +2450,62 @@
             if (e.key === 'Escape' && projectModal.classList.contains('open')) closeProjectModal();
         });
     }
+
+    // ---- Free Tools / Free Games carousels: 4 visible, arrows
+    // ---- scroll a page, one search filters across both sections ----
+    document.querySelectorAll('.tools-browser').forEach(function (browser) {
+        var search = browser.querySelector('.tools-search');
+        var emptyMsg = browser.querySelector('.tools-no-match');
+        var sections = Array.prototype.slice.call(browser.querySelectorAll('.tools-section'));
+
+        sections.forEach(function (section) {
+            var track = section.querySelector('.tools-grid');
+            var prevBtn = section.querySelector('.tools-arrow-prev');
+            var nextBtn = section.querySelector('.tools-arrow-next');
+            if (!track) return;
+            section._toolsTrack = track;
+            section._updateArrows = function () {
+                var maxScroll = track.scrollWidth - track.clientWidth;
+                if (prevBtn) prevBtn.disabled = track.scrollLeft <= 4 || maxScroll <= 4;
+                if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll - 4 || maxScroll <= 4;
+            };
+            if (prevBtn) prevBtn.addEventListener('click', function () {
+                track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' });
+            });
+            if (nextBtn) nextBtn.addEventListener('click', function () {
+                track.scrollBy({ left: track.clientWidth, behavior: 'smooth' });
+            });
+            track.addEventListener('scroll', section._updateArrows, { passive: true });
+            section._updateArrows();
+            setTimeout(section._updateArrows, 600);
+        });
+        window.addEventListener('resize', function () {
+            sections.forEach(function (section) {
+                if (section._updateArrows) section._updateArrows();
+            });
+        });
+
+        if (search) {
+            search.addEventListener('input', function () {
+                var query = search.value.trim().toLowerCase();
+                var totalMatches = 0;
+                sections.forEach(function (section) {
+                    var matches = 0;
+                    section.querySelectorAll('.tools-slide').forEach(function (slide) {
+                        var haystack = (slide.getAttribute('data-search') || '').toLowerCase();
+                        var show = query === '' || haystack.indexOf(query) !== -1;
+                        slide.style.display = show ? '' : 'none';
+                        if (show) matches++;
+                    });
+                    totalMatches += matches;
+                    section.style.display = matches === 0 ? 'none' : '';
+                    if (section._toolsTrack) section._toolsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+                    if (section._updateArrows) setTimeout(section._updateArrows, 350);
+                });
+                if (emptyMsg) emptyMsg.hidden = totalMatches !== 0;
+            });
+        }
+    });
 
     // ---- Inline toolbox (Free Tools on the home page) ----
     var toolbox = document.getElementById('toolbox');

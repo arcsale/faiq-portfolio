@@ -422,26 +422,9 @@ if ($projectJson === false) {
 <section class="py-5" id="tools">
     <div class="container">
         <h2 class="section-title text-center mb-2">Free <span class="accent">Tools</span></h2>
-        <p class="text-center section-lead mb-5">Free online tools and games. Video downloaders, a 10-second video clipper, QR codes, PDF tools, a name picker wheel, Flappy Bird and Tic-Tac-Toe. No sign up, just open and use.</p>
-        <div class="tools-grid">
-            <?php foreach ($tools as $tool): ?>
-                <article class="fp-card reveal">
-                    <div class="fp-card-img-wrap">
-                        <?= $ribbon($tool['ribbon_text'] ?? null, $tool['ribbon_color'] ?? null, true) ?>
-                        <?= $cardImage($tool['cover_path'] ?? null, $tool['title']) ?>
-                    </div>
-                    <div class="fp-card-body">
-                        <h3><?= e($tool['title']) ?></h3>
-                        <?php if (!empty($tool['description'])): ?>
-                            <p><?= e($tool['description']) ?></p>
-                        <?php endif; ?>
-                        <div class="fp-card-actions">
-                            <button type="button" class="btn btn-emerald btn-sm" data-tool="<?= e($tool['slug']) ?>">Open Tool</button>
-                        </div>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
+        <p class="text-center section-lead mb-5">10 free online tools and 3 free games. Video downloaders, a 10-second video clipper, QR codes, PDF tools, a name picker wheel, Flappy Bird, Tic-Tac-Toe and Teen Goti. No sign up, just open and use.</p>
+        <?php require_once __DIR__ . '/includes/tool-carousel.php'; ?>
+        <?= fp_tools_browser($tools, true) ?>
         <?php require __DIR__ . '/includes/toolbox.php'; ?>
     </div>
 </section>

@@ -196,6 +196,22 @@ $toolSeo = [
             ['q' => 'How good is the computer?', 'a' => 'The computer blocks your winning moves and takes its own wins when it can, so it is a fair challenge.'],
         ],
     ],
+    'teen-goti' => [
+        'title' => 'Play Teen Goti Online Free – Three Pieces Board Game',
+        'desc'  => 'Play Teen Goti online free, the classic Pakistani three pieces board game. Place your three pieces, move along the lines and make a straight line to win. Vs computer or a friend, no download.',
+        'how'   => 'How to play Teen Goti',
+        'steps' => [
+            'Choose Vs Computer or Vs Friend.',
+            'Take turns placing your three pieces on empty points.',
+            'Then move one piece at a time along a line to an empty point.',
+            'The first player to make a straight line of three pieces wins.',
+        ],
+        'faqs' => [
+            ['q' => 'Is Teen Goti free to play?', 'a' => 'Yes, free with no download and no signup.'],
+            ['q' => 'Can I play against a friend?', 'a' => 'Yes. Choose Vs Friend and take turns on the same phone.'],
+            ['q' => 'What happens if nobody wins?', 'a' => 'If 30 moves pass in the moving phase without a line of three, the game is a draw.'],
+        ],
+    ],
     'video-clipper' => [
         'title' => 'Video Clipper – Split Video into 10 Second Clips Free',
         'desc'  => 'Split any video into 10-second clips free. Paste a video link, preview it, make the clips and download one clip or all clips together. No signup.',
@@ -286,6 +302,15 @@ $platforms = [
             <?php elseif ($tool['slug'] === 'video-clipper'): ?>
                 <p style="color:var(--silver);">Paste any video link below. The video will appear here, then one tap splits it into 10-second clips with a smooth zoom effect and English subtitles when the video has them. Download clips one by one or all together.</p>
                 <form id="clipForm">
+                <div class="mb-3">
+                    <span class="form-label d-block">Platform</span>
+                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Choose platform">
+                        <button type="button" class="tool-tab clip-platform active" data-clip-platform="youtube" aria-pressed="true">YouTube</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="tiktok" aria-pressed="false">TikTok</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="instagram" aria-pressed="false">Instagram</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="other" aria-pressed="false">Other Link</button>
+                    </div>
+                </div>
                     <div class="mb-3">
                         <label class="form-label" for="clipUrl">Video link</label>
                         <input type="url" class="form-control" id="clipUrl" placeholder="https://www.youtube.com/watch?v=..." required>
@@ -395,7 +420,7 @@ $platforms = [
             <?php elseif ($tool['slug'] === 'flappy-bird'): ?>
                 <p style="color:var(--silver);">Tap the game, press Space, or tap the Flap button to fly. Pass through the pipes to score. One hit and it is over.</p>
                 <div class="text-center">
-                    <canvas id="flappyCanvas" width="400" height="520" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;"></canvas>
+                    <div class="flappy-wrap"><canvas id="flappyCanvas" width="400" height="520" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;touch-action:none;display:block;"></canvas><button type="button" class="btn btn-emerald flappy-overlay-btn" id="flappyOverlayBtn">Start Game</button></div>
                 </div>
                 <div class="d-flex justify-content-center gap-3 mt-3">
                     <div class="stat-card" style="min-width:110px;"><div class="stat-num" id="flappyScore">0</div><div class="stat-label">Score</div></div>
@@ -432,6 +457,23 @@ $platforms = [
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreD">0</div><div class="stat-label">Draws</div></div>
                 </div>
                 <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
+
+            <?php elseif ($tool['slug'] === 'teen-goti'): ?>
+                <p style="color:var(--silver);">Place your three pieces, then move them along the lines. First to make a straight line of three wins. If 30 moves pass without a winner, it is a draw.</p>
+                <div class="text-center mb-3">
+                    <button type="button" class="btn btn-emerald btn-sm" id="gotiModeCpu">Vs Computer</button>
+                    <button type="button" class="btn btn-outline-emerald btn-sm" id="gotiModeFriend">Vs Friend</button>
+                </div>
+                <div class="text-center">
+                    <canvas id="gotiCanvas" width="400" height="400" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;touch-action:none;"></canvas>
+                </div>
+                <p id="gotiStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Your turn. Place a piece.</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreA">0</div><div class="stat-label" id="gotiLabelA">You</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreB">0</div><div class="stat-label" id="gotiLabelB">Computer</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreD">0</div><div class="stat-label">Draws</div></div>
+                </div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="gotiRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
 
             <?php elseif ($tool['slug'] === 'pdf-maker'): ?>
                 <p style="color:var(--silver);">Convert files to PDF, or a PDF back to Word, right in your browser. Four ways to use it: type text, add images, upload a Word file, or turn a PDF into a Word file. Nothing is uploaded to our server.</p>

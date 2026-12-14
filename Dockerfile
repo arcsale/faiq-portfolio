@@ -31,6 +31,38 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
     && yt-dlp --version \
     && rm -rf /var/lib/apt/lists/*
 
+# Proof-of-origin (POT) token server for the Video Clipper.
+# YouTube bot-blocks some videos for every player client when the
+# request comes from a server address. The bgutil POT provider
+# (server + yt-dlp plugin, versions must match: both 2.0.2, server
+# commit 26475e9d3665b972c4aeb83b4dbaafcf64b88438) lets yt-dlp
+# present a proof-of-origin token for those videos. The worker
+# only uses it after the normal client strategies fail, and only
+# when the local server answers, so it can never break fetching
+# that already works. Node.js 24.22.1 is pinned with checksums
+# (Debian's nodejs package is too old; the provider needs >= 22).
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils git \
+    && arch="$(dpkg --print-architecture)" \
+    && case "$arch" in \
+         amd64) node_arch=x64; node_sha=6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6 ;; \
+         arm64) node_arch=arm64; node_sha=dbabf7a1cbf947e6059ffad2c27b80041db97dea1e553b62afdee7f13fca336e ;; \
+         *) echo "Unsupported architecture: $arch" && exit 1 ;; \
+       esac \
+    && curl -fsSL "https://nodejs.org/dist/v24.22.1/node-v24.22.1-linux-${node_arch}.tar.xz" -o /tmp/node.tar.xz \
+    && echo "$node_sha  /tmp/node.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz \
+    && node --version \
+    && git clone --single-branch --branch 2.0.2 --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil-pot \
+    && cd /opt/bgutil-pot/server \
+    && npm ci --no-audit --no-fund \
+    && npx tsc \
+    && npm prune --omit=dev --no-audit --no-fund \
+    && mkdir -p /usr/local/share/yt-dlp/plugins \
+    && curl -fsSL https://github.com/Brainicism/bgutil-ytdlp-pot-provider/releases/download/2.0.2/bgutil-ytdlp-pot-provider.zip -o /usr/local/share/yt-dlp/plugins/bgutil-ytdlp-pot-provider.zip \
+    && echo "a26b980bf6d8e8400d8f21445daa4d8381bf6183d20f0be309391f86b31e27ef  /usr/local/share/yt-dlp/plugins/bgutil-ytdlp-pot-provider.zip" | sha256sum -c - \
+    && rm -rf /opt/bgutil-pot/.git /root/.npm /var/lib/apt/lists/*
+
 # Apache listens on $PORT (Railway) or 80 (local).
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

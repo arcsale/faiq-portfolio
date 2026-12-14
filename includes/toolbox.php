@@ -56,6 +56,15 @@ foreach ($downloaderSlugs as $slug) {
             <p><?= e($toolDesc('video-clipper', 'Paste any video link, preview it, and split it into 10-second clips with a smooth zoom effect and English subtitles when the video has them.')) ?></p>
             <form id="clipForm">
                 <div class="mb-3">
+                    <span class="form-label d-block">Platform</span>
+                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Choose platform">
+                        <button type="button" class="tool-tab clip-platform active" data-clip-platform="youtube" aria-pressed="true">YouTube</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="tiktok" aria-pressed="false">TikTok</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="instagram" aria-pressed="false">Instagram</button>
+                        <button type="button" class="tool-tab clip-platform" data-clip-platform="other" aria-pressed="false">Other Link</button>
+                    </div>
+                </div>
+                <div class="mb-3">
                     <label class="form-label" for="clipUrl">Video link</label>
                     <input type="url" class="form-control" id="clipUrl" placeholder="https://www.youtube.com/watch?v=..." required>
                 </div>
@@ -235,7 +244,7 @@ foreach ($downloaderSlugs as $slug) {
             <p><?= e($toolDesc('flappy-bird', 'Tap to flap and fly through the pipes.')) ?></p>
                 <p style="color:var(--silver);">Tap the game, press Space, or tap the Flap button to fly. Pass through the pipes to score. One hit and it is over.</p>
                 <div class="text-center">
-                    <canvas id="flappyCanvas" width="400" height="520" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;"></canvas>
+                    <div class="flappy-wrap"><canvas id="flappyCanvas" width="400" height="520" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;touch-action:none;display:block;"></canvas><button type="button" class="btn btn-emerald flappy-overlay-btn" id="flappyOverlayBtn">Start Game</button></div>
                 </div>
                 <div class="d-flex justify-content-center gap-3 mt-3">
                     <div class="stat-card" style="min-width:110px;"><div class="stat-num" id="flappyScore">0</div><div class="stat-label">Score</div></div>
@@ -277,6 +286,28 @@ foreach ($downloaderSlugs as $slug) {
                     <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="tttScoreD">0</div><div class="stat-label">Draws</div></div>
                 </div>
                 <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="tttRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($toolBySlug['teen-goti'])): ?>
+        <div class="toolbox-panel" id="toolbox-teen-goti" data-tool-panel="teen-goti" hidden>
+            <h3><?= e($toolTitle('teen-goti', 'Teen Goti')) ?></h3>
+            <p><?= e($toolDesc('teen-goti', 'Play Teen Goti, the classic three pieces board game, against the computer or a friend.')) ?></p>
+                <p style="color:var(--silver);">Place your three pieces, then move them along the lines. First to make a straight line of three wins. If 30 moves pass without a winner, it is a draw.</p>
+                <div class="text-center mb-3">
+                    <button type="button" class="btn btn-emerald btn-sm" id="gotiModeCpu">Vs Computer</button>
+                    <button type="button" class="btn btn-outline-emerald btn-sm" id="gotiModeFriend">Vs Friend</button>
+                </div>
+                <div class="text-center">
+                    <canvas id="gotiCanvas" width="400" height="400" style="max-width:400px;width:100%;height:auto;border-radius:12px;background:#0F172A;touch-action:none;"></canvas>
+                </div>
+                <p id="gotiStatus" class="mt-3 mb-0 text-center" style="color:var(--silver);" role="status">Your turn. Place a piece.</p>
+                <div class="d-flex justify-content-center gap-3 mt-3">
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreA">0</div><div class="stat-label" id="gotiLabelA">You</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreB">0</div><div class="stat-label" id="gotiLabelB">Computer</div></div>
+                    <div class="stat-card" style="min-width:90px;"><div class="stat-num" id="gotiScoreD">0</div><div class="stat-label">Draws</div></div>
+                </div>
+                <div class="text-center mt-3"><button type="button" class="btn btn-emerald" id="gotiRestart">New Game</button> <button type="button" class="btn btn-outline-emerald game-sound-btn">Sound: On</button></div>
         </div>
     <?php endif; ?>
 </div>

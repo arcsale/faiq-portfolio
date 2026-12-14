@@ -236,7 +236,37 @@ function clip_strategies(string $url): array
             'args' => ' --extractor-args ' . escapeshellarg('youtube:player_client=' . $client . ',web'),
         ];
     }
+    // Last resort for videos every client is bot-blocked on (this
+    // happens for some videos from server addresses): present a
+    // proof-of-origin token from the local bgutil POT server. The
+    // plugin is only loaded for these attempts, so the normal
+    // strategies above can never be affected by it, and the POT
+    // attempts are skipped entirely when the plugin or the local
+    // server is not available.
+    $pluginDir = (string) (getenv('CLIP_YTDLP_PLUGIN_DIR') ?: '/usr/local/share/yt-dlp/plugins');
+    if (is_file($pluginDir . '/bgutil-ytdlp-pot-provider.zip') && clip_pot_server_up()) {
+        $potArgs = ' --plugin-dirs ' . escapeshellarg($pluginDir)
+            . ' --extractor-args ' . escapeshellarg('youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416');
+        $strategies[] = ['name' => 'pot', 'args' => $potArgs, 'infoTimeout' => 90];
+        $strategies[] = [
+            'name' => 'pot-legacy',
+            'args' => $potArgs . ' --extractor-args '
+                . escapeshellarg('youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416;disable_innertube=1'),
+            'infoTimeout' => 90,
+        ];
+    }
     return $strategies;
+}
+
+/** True when the local bgutil POT server answers on 127.0.0.1:4416. */
+function clip_pot_server_up(): bool
+{
+    $socket = @fsockopen('127.0.0.1', 4416, $errno, $errstr, 1);
+    if ($socket === false) {
+        return false;
+    }
+    fclose($socket);
+    return true;
 }
 
 /**
@@ -251,6 +281,8 @@ function clip_error_message(string $stderr, string $fallback): string
             => 'That video is private, so it cannot be fetched. Please use a public video link.',
         '/confirm your age|age.restricted|inappropriate for some users/i'
             => 'That video is age restricted, so the platform will not let our server fetch it. Please try another video link.',
+        '/login required|please log in|rate-limit reached|requested content is not available|empty media response/i'
+            => 'That platform is asking for a login before it shows that video, so our server cannot fetch it. Please try a public video link.',
         '/Sign in to confirm|not a bot/i'
             => 'The platform is blocking our server from fetching that video right now. Please try again in a little while, or use another video link.',
         '/available in your country|blocked it in your country|geo.?restrict/i'
@@ -661,11 +693,12 @@ if ($mode === 'fetch') {
     foreach ($strategies as $i => $strategy) {
         // Keep the job marked active during a long retry chain.
         clip_status_write($dir, ['state' => 'fetching']);
+        $infoTimeout = (int) ($strategy['infoTimeout'] ?? 45);
         [$code, $out, $err] = clip_run(
-            sprintf($base, 45) . $strategy['args'] . ' --dump-single-json --no-progress '
+            sprintf($base, $infoTimeout) . $strategy['args'] . ' --dump-single-json --no-progress '
             . escapeshellarg($url),
             null,
-            60
+            $infoTimeout + 15
         );
         $allErr .= "\n[" . $strategy['name'] . '] ' . $err;
         $decoded = $code === 0 ? json_decode(trim($out), true) : null;
@@ -819,7 +852,7 @@ if ($mode === 'fetch') {
         @unlink($stale);
     }
     clip_run(
-        sprintf($base, 60) . $strategies[$usedStrategy]['args']
+        sprintf($base, max(60, (int) ($strategies[$usedStrategy]['infoTimeout'] ?? 60))) . $strategies[$usedStrategy]['args']
         . ' --skip-download --write-subs --write-auto-subs'
         . ' --sub-langs ' . escapeshellarg('en,en-orig')
         . ' --sub-format ' . escapeshellarg('json3/srt/best')

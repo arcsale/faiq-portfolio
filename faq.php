@@ -35,7 +35,7 @@ $faqs = [
     ],
     [
         'q' => 'Are the free tools really free?',
-        'a' => 'Yes. All twelve free tools and games on the Free Tools page are 100 percent free to use: YouTube video downloader, Facebook video downloader, Instagram downloader, TikTok video downloader, Video Clipper, QR code generator, PDF Converter, password generator, word counter, Select a Person, Flappy Bird and Tic-Tac-Toe.',
+        'a' => 'Yes. All 10 free tools and 3 free games on the Free Tools page are 100 percent free to use: YouTube video downloader, Facebook video downloader, Instagram downloader, TikTok video downloader, Video Clipper, QR code generator, PDF Converter, password generator, word counter, Select a Person, Flappy Bird, Tic-Tac-Toe and Teen Goti.',
     ],
     [
         'q' => 'Can Faiq build a POS system for my shop?',

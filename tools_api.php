@@ -392,6 +392,26 @@ if ($action === 'clip_start') {
     if ($url === '') {
         api_json(['ok' => false, 'error' => 'Please paste a valid video link (starting with http:// or https://).'], 400);
     }
+    // The visitor picks a platform first (YouTube, TikTok, Instagram
+    // or Other Link). When the pasted link clearly belongs to a
+    // different platform, say so instead of failing later.
+    $platform = strtolower(trim((string) ($_GET['platform'] ?? 'other')));
+    if (!in_array($platform, ['youtube', 'tiktok', 'instagram', 'other'], true)) {
+        $platform = 'other';
+    }
+    $linkPlatform = clip_platform_of_url($url);
+    if ($platform !== 'other' && $linkPlatform !== $platform) {
+        $names = ['youtube' => 'YouTube', 'tiktok' => 'TikTok', 'instagram' => 'Instagram'];
+        if ($linkPlatform !== null) {
+            api_json(['ok' => false, 'error' => 'That looks like a ' . $names[$linkPlatform]
+                . ' link. Please select ' . $names[$linkPlatform] . ' above, or paste a '
+                . $names[$platform] . ' link.'], 400);
+        }
+        $article = $platform === 'instagram' ? 'an' : 'a';
+        api_json(['ok' => false, 'error' => 'That link does not look like ' . $article . ' ' . $names[$platform]
+            . ' link. Please paste ' . $article . ' ' . $names[$platform]
+            . ' link, or select Other Link above.'], 400);
+    }
     if (ytdlp_path() === '') {
         api_json(['ok' => false, 'error' => 'The clipper is not set up on this server yet (yt-dlp is missing).'], 503);
     }
@@ -461,7 +481,8 @@ if ($action === 'clip_status' || $action === 'clip_make' || $action === 'clip_fi
         } elseif (preg_match('/^clip-(\d{3})$/', $file, $m)) {
             $path = $dir . '/' . $file . '.mp4';
             $mime = 'video/mp4';
-            $name = sprintf('clip-%02d.mp4', (int) $m[1] + 1);
+            $total = is_array($status['clips'] ?? null) ? count($status['clips']) : (int) $m[1] + 1;
+            $name = clip_part_name((int) $m[1] + 1, $total);
         } elseif (preg_match('/^thumb-\d{3}$/', $file)) {
             $path = $dir . '/' . $file . '.jpg';
             $mime = 'image/jpeg';
@@ -487,7 +508,7 @@ if ($action === 'clip_status' || $action === 'clip_make' || $action === 'clip_fi
     foreach ($clips as $clip) {
         $path = $dir . '/' . (string) ($clip['file'] ?? '') . '.mp4';
         if (is_file($path)) {
-            $files[sprintf('clip-%02d.mp4', (int) ($clip['n'] ?? 0))] = $path;
+            $files[clip_part_name((int) ($clip['n'] ?? 0), count($clips))] = $path;
         }
     }
     if ($files === []) {
