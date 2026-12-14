@@ -16,7 +16,9 @@
  *                                                  public link); returns a job id
  *   clip_status GET ?action=clip_status&job=...  → JSON job state to poll
  *   clip_make   GET ?action=clip_make&job=...    → split the fetched video
- *                                                  into 10-second clips
+ *                        &subs=1&zoom=1            into 10-second clips
+ *                                                  (English subtitles and
+ *                                                  zoom effect, on unless 0)
  *   clip_file   GET ?action=clip_file&job=...&file=source|clip-000|thumb-000
  *                                                  → preview/download one file
  *   clip_zip    GET ?action=clip_zip&job=...     → all clips as one ZIP
@@ -426,12 +428,21 @@ if ($action === 'clip_status' || $action === 'clip_make' || $action === 'clip_fi
 
     if ($action === 'clip_make') {
         $state = (string) ($status['state'] ?? '');
-        if ($state === 'fetched') {
-            clip_status_write($dir, ['state' => 'clipping', 'percent' => 0]);
+        if ($state === 'fetched' || $state === 'done') {
+            // Checkbox choices: English subtitles and the zoom
+            // effect, both on unless the visitor unticked them.
+            // Making clips again from 'done' redoes them with the
+            // new choices.
+            clip_status_write($dir, [
+                'state'        => 'clipping',
+                'percent'      => 0,
+                'optSubtitles' => ($_GET['subs'] ?? '1') !== '0',
+                'optZoom'      => ($_GET['zoom'] ?? '1') !== '0',
+            ]);
             clip_spawn($jobId, 'clip');
             api_json(['ok' => true, 'job' => $jobId, 'state' => 'clipping']);
         }
-        if ($state === 'done' || $state === 'clipping') {
+        if ($state === 'clipping') {
             api_json(['ok' => true, 'job' => $jobId, 'state' => $state]);
         }
         if ($state === 'error') {

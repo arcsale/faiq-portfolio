@@ -53,7 +53,7 @@ foreach ($downloaderSlugs as $slug) {
     <?php if (isset($toolBySlug['video-clipper'])): ?>
         <div class="toolbox-panel" id="toolbox-video-clipper" data-tool-panel="video-clipper" hidden>
             <h3><?= e($toolTitle('video-clipper', 'Video Clipper')) ?></h3>
-            <p><?= e($toolDesc('video-clipper', 'Paste any video link, preview it, and split it into 10-second clips.')) ?></p>
+            <p><?= e($toolDesc('video-clipper', 'Paste any video link, preview it, and split it into 10-second clips with a smooth zoom effect and English subtitles when the video has them.')) ?></p>
             <form id="clipForm">
                 <div class="mb-3">
                     <label class="form-label" for="clipUrl">Video link</label>

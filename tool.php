@@ -284,7 +284,7 @@ $platforms = [
                 <p class="mt-4 mb-0" style="color:var(--silver);font-size:.9rem;">Note: downloads only work for videos the platform allows. Some videos are blocked by the platform itself, and in that case the tool will say so.</p>
 
             <?php elseif ($tool['slug'] === 'video-clipper'): ?>
-                <p style="color:var(--silver);">Paste any video link below. The video will appear here, then one tap splits it into 10-second clips you can download one by one or all together.</p>
+                <p style="color:var(--silver);">Paste any video link below. The video will appear here, then one tap splits it into 10-second clips with a smooth zoom effect and English subtitles when the video has them. Download clips one by one or all together.</p>
                 <form id="clipForm">
                     <div class="mb-3">
                         <label class="form-label" for="clipUrl">Video link</label>

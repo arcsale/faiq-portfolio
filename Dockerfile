@@ -5,13 +5,16 @@ FROM php:8.3-apache
 # GD needs libpng / libjpeg / libwebp at build time.
 # mariadb-client is needed so the entrypoint can run the first-boot
 # database import with the mysql CLI.
-# ffmpeg is needed so yt-dlp can merge video + audio formats.
+# ffmpeg is needed so yt-dlp can merge video + audio formats and
+# the Video Clipper can cut clips and burn in subtitles (libass).
+# fonts-dejavu-core gives libass a real font to render them with.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libpng-dev \
         libjpeg-dev \
         libwebp-dev \
         mariadb-client \
         ffmpeg \
+        fonts-dejavu-core \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql gd \
     && a2enmod rewrite headers expires \

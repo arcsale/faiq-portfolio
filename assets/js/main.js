@@ -1108,6 +1108,15 @@
             html += '<p class="mt-2 mb-3" style="color:var(--silver);">Length ' + clipFmtTime(data.duration)
                 + (data.size ? ' · ' + clipFmtSize(data.size) : '')
                 + ' · will make <strong>' + count + '</strong> clip' + (count === 1 ? '' : 's') + ' of 10 seconds</p>';
+            var noSubs = data.subtitles === false;
+            html += '<div class="d-flex flex-wrap gap-3 mb-3">'
+                + '<label style="color:var(--silver);cursor:pointer;"><input type="checkbox" class="form-check-input me-1" id="clipOptSubs" checked'
+                + (noSubs ? ' disabled' : '') + '> English subtitles</label>'
+                + '<label style="color:var(--silver);cursor:pointer;"><input type="checkbox" class="form-check-input me-1" id="clipOptZoom" checked> Zoom effect</label>'
+                + '</div>';
+            if (noSubs) {
+                html += '<p class="mb-3" style="color:var(--silver);font-size:.9rem;">No English subtitles found for this video, clips will be made without subtitles.</p>';
+            }
             html += '<button type="button" class="btn btn-emerald" id="clipMakeBtn">Make 10-Second Clips</button>';
             clipPreview.innerHTML = html;
             var makeBtn = document.getElementById('clipMakeBtn');
@@ -1146,7 +1155,7 @@
                     }
                     if (data.state === 'queued' || data.state === 'fetching') {
                         clipStatus.textContent = 'Fetching the video, please wait...'
-                            + (data.percent ? ' ' + data.percent + '%' : '');
+                            + (data.percent != null ? ' ' + data.percent + '%' : '');
                     } else if (data.state === 'fetched') {
                         clipStopPolling();
                         clipSubmit.disabled = false;
@@ -1154,10 +1163,12 @@
                         clipShowPreview(data);
                     } else if (data.state === 'clipping') {
                         clipStatus.textContent = 'Making your 10-second clips, please wait...'
-                            + (data.percent ? ' ' + data.percent + '%' : '');
+                            + (data.percent != null ? ' ' + data.percent + '%' : '');
                     } else if (data.state === 'done') {
                         clipStopPolling();
                         clipSubmit.disabled = false;
+                        var doneBtn = document.getElementById('clipMakeBtn');
+                        if (doneBtn) doneBtn.disabled = false;
                         clipStatus.textContent = 'All clips are ready. Download them below.';
                         clipShowClips(data);
                     } else if (data.state === 'error') {
@@ -1192,7 +1203,11 @@
             if (makeBtn) makeBtn.disabled = true;
             clipResult.innerHTML = '';
             clipStatus.textContent = 'Making your 10-second clips, please wait...';
-            fetch('/tools_api.php?action=clip_make&job=' + encodeURIComponent(clipJob))
+            var optSubs = document.getElementById('clipOptSubs');
+            var optZoom = document.getElementById('clipOptZoom');
+            fetch('/tools_api.php?action=clip_make&job=' + encodeURIComponent(clipJob)
+                + '&subs=' + (optSubs && !optSubs.checked ? '0' : '1')
+                + '&zoom=' + (optZoom && !optZoom.checked ? '0' : '1'))
                 .then(function (res) { return res.json(); })
                 .then(function (data) {
                     if (!data.ok) {
